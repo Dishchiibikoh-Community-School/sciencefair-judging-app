@@ -17,6 +17,7 @@
 import { writeFileSync } from "node:fs";
 import { banner, rest } from "./env.mjs";
 import { manifest } from "./loadlib.mjs";
+import { PRESETS } from "./fixtures.mjs";
 import { launch, newJudgePage, signInJudge, openProject, fillAllCriteria, submitScore, deviceState, listRows, DEVICES } from "./browserlib.mjs";
 
 const c = banner("TEST 4 - NETWORK TROUBLE (slow 3G, outages, flapping Wi-Fi)");
@@ -119,8 +120,12 @@ check("nothing is stranded on the device at the end",
   `queue ${finalState.queue.length}, unsent ${finalState.unsent.length}`);
 
 // Values must be intact, not merely present.
-const bad = sA.filter((r) => !r.criteria || Object.keys(r.criteria).length !== 20);
-check("every surviving score kept all 20 criteria", bad.length === 0, `${bad.length} incomplete`);
+// Each row must hold every item of ITS project's form (20 on the MS/HS form, 8 on the elementary
+// form, 4 on PreK & SPED — the live12 schedule sends one judge to several forms).
+const itemsFor = (pid) => { const p = m.projects.find((x) => x.id === pid); return PRESETS[m.rubricByDept[p.dept]].criteria.length; };
+const bad = sA.filter((r) => !r.criteria || Object.keys(r.criteria).length !== itemsFor(r.project_id));
+check("every surviving score kept every item of its form", bad.length === 0,
+  bad.length ? `${bad.length} incomplete` : sA.map((r) => `${Object.keys(r.criteria).length}/${itemsFor(r.project_id)}`).join(" "));
 
 await browser.close();
 report.fails = fails;

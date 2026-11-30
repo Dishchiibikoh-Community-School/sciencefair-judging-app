@@ -3,6 +3,11 @@
 > For Claude (or Codex) on ANY computer of this project. Read this before pulling, merging or pushing.
 > When the steps below are done, update the "Status" line and the log at the bottom, and commit it.
 
+**Status (2026-11-30, work PC):** no app code changed. A NEW staging Supabase project exists for tests (fake data
+only; its URL + keys are ONLY in `tests/stress/.env.stress.local` on the work PC — gitignored, never commit them, not
+even its project id). 12-judge test on it passed (verdict GO). Before running ANY SQL by hand in Supabase, read the
+project name at the top of the dashboard — CLAUDE.md rule 88. `git pull` before starting new work.
+
 **Status (2026-11-24, work PC):** pushed to `main` — MS/HS form item 5 renamed "Abstract & Background" →
 "Research Background" (code preset only; the live form is updated by an admin in the Rubric tab). Both computers:
 `git pull` before starting any new work.
@@ -70,6 +75,9 @@ Do these in order. **Never `git push --force`, never `git reset --hard`, never d
   `AGENTS.md`, `.codex/`, `AUDIT_REPORT_*.md`, `ARCHITECTURE_SCALE_REVIEW.md`,
   `CLAUDE_ARCHITECTURE_REVIEW_PROMPT.md` are local-only — do not commit them.
 - Push to `main` = production deploy. One implementer at a time (AI_COLLABORATION.md).
+- **Staging vs live (rule 88):** two separate Supabase projects. Check the project NAME before running SQL; staging
+  setup SQL is deleted after use; live-data scripts never go to staging; staging keys never go in Vercel or `.env`.
+  The other computer has no staging keys — tests there need a copy of `.env.stress.local` passed by hand, never by git.
 
 ## Log
 
@@ -81,3 +89,4 @@ Do these in order. **Never `git push --force`, never `git reset --hard`, never d
 | 2026-11-23 | home PC | Work committed on `home-2026-11-22`; origin/main merged in (3 files conflicted, both sides kept); lint 28/5, build clean; code-cards, no-show, proj-edit, import, scan, lifecycle, help-guide all pass. Not pushed |
 | 2026-11-23 | home PC | setup.e2e fixed (its Category-dropdown locator picked up the code-cards selects — test only); full suite 741/741; pushed to `main` |
 | 2026-11-24 | work PC | Pulled the home PC's no-show work (clean fast-forward). MS/HS item 5 → "Research Background" (id `hs_abstract_bg` kept); rubrics-2627 28/28 + 7 related suites, lint 28/5, build clean; pushed to `main`. Entry sheet 2026-11-24 applied on live by SQL (Desktop file, names) — only #017 needed it, the other 7 were already fixed by hand |
+| 2026-11-30 | work PC | New staging project built (grants + migrations), seeded with `--shape=live12`; new `test12-twelve-judges.mjs` 13/13 on the real DB + burst, network, conflict, accuracy all pass → QA verdict GO. Fake fair removed (0 rows), staging setup SQL deleted, rule 88 added. Live: MS/HS item 5 wording + entry sheets 3–4 applied by SQL (Desktop files, names) |

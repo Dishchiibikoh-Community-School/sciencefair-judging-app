@@ -32,8 +32,12 @@ if (!judge?.judge_secret) { console.log("\nCannot continue without a judge secre
 // -- 2. The server filled the list from the schedule, in round order -----------------
 const list = judge.projects || [];
 const expected = m.projects.filter((p) => p.dept === m.judgeDept[JN]);
-check("list came from the schedule", list.length === Math.min(m.rounds, expected.length),
-  `${list.length} projects (expected ${Math.min(m.rounds, expected.length)})`);
+// live12: a judge visits projects in several departments, one per round, and most judges have 15
+// visits (179 / 12) — the expected count is that judge's scheduled visits, not one per round.
+const want = m.shape === "live12"
+  ? Object.values(m.judgesByProject).filter((js) => js.includes(JN)).length
+  : Math.min(m.rounds, expected.length);
+check("list came from the schedule", list.length === want, `${list.length} projects (expected ${want})`);
 check("every assigned project is real", list.every((pid) => m.projects.some((p) => p.id === pid)));
 
 // -- 3. Submit one score with values valid for THAT project's rubric ------------------

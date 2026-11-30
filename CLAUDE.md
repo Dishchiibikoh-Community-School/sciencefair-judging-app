@@ -40,6 +40,7 @@ and runs its own fair with isolated data, its own rubric and its own admin login
 | Tests | `npm test` — mocked scan API + mocked registration email + real-Postgres (PGlite) migration/RLS/Storage-policy suite (311 checks). Run after any `supabase/*.sql` or `api/` change |
 | Browser tests | `npm run test:e2e` — real app in Edge with Supabase + scan API faked (`scripts/e2e/mock.mjs`): school sign-up, admin, scanner, judge, Setup tab, public registration, phone/tablet widths, multi-judge judging (`judging.e2e.mjs`), the 2026-27 forms + drafts + safety (`rubrics-2627.e2e.mjs`), the judging schedule (`schedule.e2e.mjs`), the PreK & SPED form (`prek-sped.e2e.mjs`), awards (`awards.e2e.mjs`). Start the dev server first (see the file header). 2026-11 added save-robust, offline-start, realtime-reconnect (a fake realtime server via `page.routeWebSocket`), awards-integrity, finalize-gates, signin-guard, share-links, admin-actions, judge-ux, judge-identity; 2026-11-05 help-guide (the illustrated guides); 2026-11-06 schedule-template; 2026-11-16 validate-queued, awards-category; 2026-11-19 code-cards (20). 2026-11-19 code-cards; 2026-11-22 no-show. **741 checks across 40 files, 0 failures** (2026-11-23, every file run on the merged code). `npm run help:shots` (same dev server) re-takes the guide screenshots — not a test |
 | Server env vars | `GEMINI_API_KEY` (paid key), optional `GEMINI_MODEL`, `RESEND_API_KEY`, `EMAIL_FROM` — Vercel only, never `VITE_` |
+| Staging (tests only) | A **separate** Supabase project holding only FAKE data, used by `tests/stress/` (rule 88). Its URL + keys live ONLY in `tests/stress/.env.stress.local` (gitignored) — never in Vercel, never in `.env`, never in a tracked file (not even its project id: the repo is public). Rebuilt 2026-11-30; kept until after the fair; empty between test runs |
 
 ⚠️ **Apex outage, 2026-10-01:** the apex A record pointed at `216.198.79.1`, which answered
 HTTP but **refused HTTPS**, so `https://qritiko.com` was down for everyone while `www`/`app`
@@ -1134,6 +1135,22 @@ generateRegNum(div, cat, projNum)   // "{DivCode}-{CatCode}-{NNN}"
     Finalize, saves first with a deadline (rule 55), re-reads the list before writing (narrows, does not close, a
     two-admin race — last write wins). `executeReset()` clears it.
 
+**Staging database (2026-11-30)**
+88. **Staging and production never meet.** They are two separate Supabase projects with separate keys; the
+    danger is a PERSON running SQL in the wrong dashboard tab, because the two look identical. So:
+    (a) **before running any SQL by hand, read the project name at the top of the Supabase dashboard** — the
+    staging project should be named "STAGING – FAKE DATA – NOT LIVE"; (b) staging setup SQL
+    (`tests/stress/out/staging-schema*.sql`, and above all the one-off GRANT file a brand-new project needs —
+    it opens every table to the public) is generated, run once on staging, then **deleted**; never keep it
+    lying around, never paste it into production; (c) the organiser's live-data scripts (Desktop, student
+    names) are never run on staging; (d) staging keys go only in `tests/stress/.env.stress.local`, never in
+    Vercel env vars or `.env` — the live bundle must always name `evrupqnhgrfltfhafeyj` (check:
+    `curl -s https://qritiko.com/assets/<index-*.js> | grep -o 'https://[a-z0-9]*\.supabase\.co'`);
+    (e) every stress script refuses production and blocks it at the network layer (`tests/stress/env.mjs`) —
+    never weaken that guard, and re-run `isolation-check.mjs` after touching it; (f) remove the fake fair after
+    each session (`cleanup.mjs`, verified 0 rows). The secret key may be deleted in the dashboard between
+    sessions and a new one created when needed.
+
 **Illustrated guides (2026-11-05)**
 84. **The guide pictures are real screenshots, made by `npm run help:shots`** (`scripts/e2e/help-shots.mjs`: the app on
     the mocked backend, a made-up "Sample School", no real names) into `public/help/*.webp`. Change a screen that a
@@ -1212,6 +1229,20 @@ Migrations table above, and say in the commit whether it is coupled to the app b
 ## 🐛 Change History (condensed)
 
 Full detail is in the git log for each commit.
+
+**2026-11-30 — 12-judge readiness verified on a real database; staging rebuilt; rule 88** (no app code changed).
+The 2026-11-24 QA review (`QA_REPORT_2026-11-24.md`, local only) was NO-GO only because the old staging project
+was gone. A new staging project was created (a brand-new Supabase project grants NOTHING to anon/authenticated/
+service_role by default — it needed a one-off GRANT file, then every migration re-run so their deliberate REVOKEs
+apply again; permissions then checked to match live). Seeded with `seed.mjs --shape=live12` (63 projects, 12 judges,
+16 rounds, 179 visits, the three 2026-27 forms). New `tests/stress/test12-twelve-judges.mjs`: 12 real browser sessions
+on the production bundle, every judge submitting at the same instant each round, a 6-judge simultaneous edit wave,
+all 12 on one project twice — **13/13**: 179 rows, 0 duplicate / missing / wrong / misassigned, no ✓ before the server
+held the values, leaderboard 63/63 = recomputation, submit→✓ median 0.26 s, organiser counter +0.40 s. Also on staging:
+test2-burst (179 at once, 100 % Realtime), test4-network 11/11 (real 60 s outage), test6-conflict 14/14, test8-accuracy
+63/63. Verdict **GO**. Test-script fixes only: jsonb stores keys sorted by length → compare criteria key by key, never as
+JSON text; test4 checked "20 criteria" → now each form's own item count (Elementary 8, PreK & SPED 4). Fake fair removed
+(0 rows / 20 tables); staging setup SQL deleted; rule 88 added. Live: MS/HS item 5 wording updated by SQL and verified.
 
 **2026-11-22 — No-show projects (admin side)** (no migration; rule 87). Asked by the organiser: a team that does not
 come left every judge who visits it stuck at 14/15 — never 100 %, no Approve step, NEXT pointing at an empty booth —

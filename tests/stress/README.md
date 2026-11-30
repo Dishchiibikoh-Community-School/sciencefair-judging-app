@@ -121,11 +121,19 @@ source at runtime, so they cannot drift.
    Paste `out/staging-schema.sql` into the **staging** project's SQL editor and run it. If the
    editor balks at the size, run `out/staging-schema-part1..4.sql` in order. The order comes
    from `scripts/db-migrations.test.mjs` — the table in CLAUDE.md is *not* in run order (SF-41).
+   ⚠️ **A brand-new Supabase project grants nothing** to `anon` / `authenticated` / `service_role`
+   (learned 2026-11-30: every table answered 401/403). Run, **on staging only**:
+   `GRANT USAGE ON SCHEMA public` + `GRANT ALL ON ALL TABLES / SEQUENCES` + `GRANT EXECUTE ON ALL FUNCTIONS`
+   + the matching `ALTER DEFAULT PRIVILEGES`, to those three roles — then **re-run every migration** (part 1
+   without `schema-v2.sql`, parts 2–4) so their deliberate REVOKEs apply again. Check with anonymous reads
+   that the PIN, invite code, `project_private`, `judge_secrets` and direct score writes are refused.
+   That GRANT file opens every table to the public: **never run it on production, and delete all the
+   generated `out/staging-schema*.sql` files once staging is built** (CLAUDE.md rule 88).
 3. **Check, then seed:**
    ```
    node tests/stress/isolation-check.mjs
    node tests/stress/preflight.mjs
-   node tests/stress/seed.mjs
+   node tests/stress/seed.mjs                 # or --shape=live12: the 2026-27 day, 12 judges / 16 rounds
    node tests/stress/smoke.mjs
    ```
 
@@ -169,3 +177,15 @@ Fake school, fake projects, fake judges, fake scores. Every project is
 `Stress Test Project NNN`; every judge is a number. No real student, teacher or judge name
 ever goes into staging, and `project_private` (the table that would hold names) is left empty —
 `isolation-check.mjs` asserts both.
+
+## Test 12 — twelve judges, twelve browsers (2026-11-30)
+
+```
+node tests/stress/seed.mjs --shape=live12
+node tests/stress/previewserver.mjs          # terminal 1
+node tests/stress/reset.mjs && node tests/stress/test12-twelve-judges.mjs
+node tests/stress/cleanup.mjs                # afterwards — verifies 0 rows remain
+```
+Every judge with a visit submits at the same instant, all 16 rounds; a 6-judge simultaneous edit wave;
+all 12 on one project twice. Compares every stored row with what each judge tapped (criteria key by key —
+jsonb reorders keys), the leaderboard with a recomputation, and times submit → ✓ and → the organiser's screen.

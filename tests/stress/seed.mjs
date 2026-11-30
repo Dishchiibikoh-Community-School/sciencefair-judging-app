@@ -27,7 +27,12 @@ const PIN = "246813";
 //                     project by exactly 1. 179 visits, the same as the live schedule.
 //                     Needed for coverage questions ("what if a judge does not turn up"),
 //                     where the load shape would hide the risk by giving PreK 2 visits.
-const SHAPE = process.argv.includes("--shape=event") ? "event" : "load";
+//   live12 (--shape=live12) - added 2026-11-30: the CURRENT live plan — 12 judges, 16 rounds,
+//                     179 visits (3 per scored project, 1 per PreK/SPED). Judges cross departments,
+//                     a judge sees a project once, one project per judge per round, and never two
+//                     judges at one booth in the same round — like the organiser's schedule.
+const SHAPE = process.argv.includes("--shape=live12") ? "live12"
+  : process.argv.includes("--shape=event") ? "event" : "load";
 
 const c = banner("SEED - create the fake fair in staging");
 
@@ -142,6 +147,39 @@ if (SHAPE === "load") {
         visits.push({ school_id: sid, judge_number: jn, round_no: k + 1, project_id: mine[(j + k) % mine.length].id });
       }
     });
+  }
+} else if (SHAPE === "live12") {
+  // LIVE12 shape - deterministic greedy schedule; retries with another seed until complete.
+  const JUDGES = 12; ROUNDS = 16;
+  const need0 = new Map(projects.map((p) => {
+    const d = DEPTS.find((x) => deptId[x.name] === p.department_id);
+    return [p.id, d.rubric === "prek-sped-2627" ? VISITS_RECOGNITION : VISITS_SCORED];
+  }));
+  let plan = null;
+  for (let attempt = 0; attempt < 400 && !plan; attempt++) {
+    let s = (7 + attempt * 101) >>> 0;
+    const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+    const need = new Map(need0); const seen = new Map(); const out = [];
+    for (let r = 1; r <= ROUNDS; r++) {
+      const used = new Set();
+      const order = Array.from({ length: JUDGES }, (_, i) => i + 1).sort(() => rnd() - 0.5);
+      for (const j of order) {
+        const cands = projects.filter((p) => need.get(p.id) > 0 && !used.has(p.id) && !(seen.get(j) || new Set()).has(p.id));
+        if (!cands.length) continue;
+        cands.sort((a, b) => (need.get(b.id) - need.get(a.id)) || (rnd() - 0.5));
+        const p = cands[0];
+        need.set(p.id, need.get(p.id) - 1); used.add(p.id);
+        if (!seen.has(j)) seen.set(j, new Set()); seen.get(j).add(p.id);
+        out.push({ judge: j, round: r, pid: p.id });
+      }
+    }
+    if ([...need.values()].every((v) => v === 0)) plan = out;
+  }
+  if (!plan) throw new Error("live12: could not build a complete schedule");
+  for (const v of plan) {
+    const dName = DEPTS.find((x) => deptId[x.name] === projects.find((p) => p.id === v.pid).department_id).name;
+    if (!roster.some((r) => r.judge_number === v.judge && r.department_id === deptId[dName])) addRoster(v.judge, dName);
+    visits.push({ school_id: sid, judge_number: v.judge, round_no: v.round, project_id: v.pid });
   }
 } else {
   // EVENT shape - the live 2026-27 structure.
