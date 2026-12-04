@@ -35,6 +35,11 @@ On the tablet, open the link your coordinator gave you.
 
 💡 Use only that link — never another address. The tablet remembers your sign-in for that address only.
 
+📲 **Install app** (top right of that page, when shown) puts Qritiko on the tablet's home screen: Android tablets
+and Chromebooks show their own *Install* box; on an iPad tap **Share** ⬆ → **Add to Home Screen** → **Add**. Then open
+**Qritiko** from its icon — it opens your school. On an iPad do this **before** you sign in: the icon has its own
+sign-in, separate from Safari.
+
 ### 2. Sign in
 
 <img src="public/help/judge-2-signin.webp" width="420" alt="Judge Sign In: judge number, green department line, invite code, Enter as Judge">
@@ -241,6 +246,11 @@ Yes — open the project and submit again, until you validate or the coordinator
 **The tablet shows someone else's judge number.**
 It is still signed in as an earlier judge. Tell the coordinator — do not score on it. They can sign it
 out, or move your sign-in to it with Allow Transfer.
+
+**Can I put Qritiko on the tablet's home screen?**
+Yes — tap **📲 Install app** at the top right of the school's start page (on an iPad: Share ⬆ → Add to Home Screen →
+Add), then open Qritiko from its icon. On an iPad do it **before** you sign in — the icon has its own sign-in,
+separate from Safari. Already signed in? Keep using what you signed in with, or ask the coordinator.
 
 **My tablet died, or I have to use another tablet.**
 Tell the coordinator. They press **Allow Transfer** for your number; within 10 minutes sign in on the

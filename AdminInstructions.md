@@ -240,6 +240,8 @@ Run through this a few days before, not on the morning of.
 - [ ] **Write down** the school link, invite code, and which judge number each judge gets (Overview → "Judge sign-in details" lists the numbers per department).
 - [ ] **Plan your backups** — see [Event-day backup plan](#event-day-backup-plan). The day before: download the Projects CSV and print the project list.
 - [ ] **Print the judge guide** for the briefing (Help & FAQ → 🧑‍⚖️ Judge guide → 🖨 Print the judge guide) and show judges **❓ How to judge** on their tablets.
+- [ ] **Put Qritiko on each tablet's home screen** *before* judges sign in: open the school link and tap
+  **📲 Install app** (top right). See [Put the app on the tablets' home screens](#4-put-the-app-on-the-tablets-home-screens).
 
 ---
 
@@ -545,6 +547,30 @@ add projects with **+ Add Project** instead.
   (*"Too many attempts. Try again in N seconds"*); other tablets keep working. 30 wrong codes across
   the school lock sign-in for everyone for 5 minutes. Tell judges to ask rather than guess.
 - **Department:** follows from the number. (Only if you switched to per-department numbering must you tell each judge which department to tap.)
+
+### 4. Put the app on the tablets' home screens
+
+Your school's start page (`qritiko.com/s/your-school`) shows **📲 Install app** in the top right corner
+whenever the device can install the app. Tapping it:
+
+- **Android tablets, Chromebooks, Chrome / Edge on a computer** — the browser's own *Install* box opens. Tap **Install**.
+- **iPad / iPhone** — a box shows the steps: tap Safari's **Share** button ⬆ → **Add to Home Screen** → **Add**.
+
+The new **Qritiko** icon opens **your school's page** (not the Qritiko homepage), works offline exactly like the
+website, and **updates itself** — there is nothing to re-install when the app changes. An app that is already open
+picks up a new version the next time it is opened.
+
+⚠️ **Install first, then sign in.** On an iPad the Home Screen app keeps its **own** sign-in, separate from Safari.
+A judge who already signed in in Safari would have to sign in again from the icon (that needs **Allow Transfer**),
+and any score still waiting to send stays in Safari. So: install, open the icon, sign in there, and use only the icon
+from then on. (On Android and Chromebooks the browser and the icon share the sign-in.)
+
+**No button?** It only shows on the start page, only when the device can install right now — not when Qritiko is
+already installed, not inside the installed app, and not in browsers that cannot install apps. On Android /
+Chromebook use the browser menu **⋮ → Install app**; on an iPad use Safari's **Share → Add to Home Screen**.
+
+**An older icon opens the Qritiko homepage?** It now goes to the school that device opened last. If it still shows
+the homepage, delete the icon and add it again from your school's page.
 
 ---
 

@@ -1,5 +1,6 @@
 {
   "rewrites": [
+    { "source": "/s/:slug/manifest.webmanifest", "destination": "/manifest.webmanifest" },
     { "source": "/s/:slug", "destination": "/index.html" },
     { "source": "/s/:slug/(.*)", "destination": "/index.html" }
   ],

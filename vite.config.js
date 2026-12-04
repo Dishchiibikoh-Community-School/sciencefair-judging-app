@@ -21,14 +21,18 @@ export default defineConfig({
         background_color: '#ffffff',
         display: 'standalone',
         orientation: 'portrait-primary',
-        start_url: '/',
+        // "./" = relative to the manifest's own address: "/" for /manifest.webmanifest (as before), and
+        // "/s/{slug}/" for the copy vercel.json serves at /s/{slug}/manifest.webmanifest — so an icon added
+        // from a school's page opens that school (index.html points school pages there). Icon paths are
+        // absolute for the same reason: relative ones would resolve under /s/{slug}/ and hit the app's HTML.
+        start_url: './',
         scope: '/',
         icons: [
           // The platform's own mark. One origin serves every school, so the installed app icon can
           // never be a school's logo (it was Dishchii'bikoh's wildcat for everyone until 2026-10l).
-          { src: 'icons/qritiko-192.png', sizes: '192x192', type: 'image/png' },
-          { src: 'icons/qritiko-512.png', sizes: '512x512', type: 'image/png' },
-          { src: 'icons/qritiko-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: '/icons/qritiko-192.png', sizes: '192x192', type: 'image/png' },
+          { src: '/icons/qritiko-512.png', sizes: '512x512', type: 'image/png' },
+          { src: '/icons/qritiko-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       workbox: {

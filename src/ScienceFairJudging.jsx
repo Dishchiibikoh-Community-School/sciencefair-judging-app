@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useSyncExternalStore } from "react";
 import { supabase } from "./supabaseClient";
 
 function RolePortrait({ einstein = false }) {
@@ -41,10 +41,74 @@ function RolePortrait({ einstein = false }) {
 // ─────────────────────────────────────────────
 const JUDGE_NAMES  = Array.from({ length: 100 }, (_, i) => `Judge${i + 1}`);
 
+// ── INSTALLED APP (home-screen icon) — 2026-12-04 ──
+// A school's page links its OWN manifest (index.html → /s/{slug}/manifest.webmanifest, served by
+// vercel.json; start_url "./" resolves to /s/{slug}/), so an icon added from a school's page opens
+// that school. An icon added before that, or from the homepage, opens "/" — and an installed app
+// that starts on the platform homepage is no use to a judge. So: ONCE per app launch, an installed
+// app opening "/" (no ?link, nothing else in the address) goes to the school this device last opened.
+// Never in a browser tab. The slug rule is create_school()'s; anything else stored is ignored.
+const SCHOOL_SLUG_RE  = /^[a-z0-9][a-z0-9-]{1,48}[a-z0-9]$/;
+const LAST_SCHOOL_KEY = "sf_last_school_slug";
+const LAUNCH_ROUTED_KEY = "sf_launch_routed";   // sessionStorage: this launch was routed already
+if (typeof window !== "undefined") {
+  try {
+    if (window.location.pathname === "/" && !window.location.search && !window.location.hash
+        && isStandaloneApp() && !window.sessionStorage.getItem(LAUNCH_ROUTED_KEY)) {
+      window.sessionStorage.setItem(LAUNCH_ROUTED_KEY, "1");
+      const last = window.localStorage.getItem(LAST_SCHOOL_KEY);
+      if (last && SCHOOL_SLUG_RE.test(last)) window.history.replaceState(null, "", `/s/${last}`);
+    }
+  } catch { /* storage blocked → stay on the homepage */ }
+}
+// Remember / forget the school this device opened (only the slug — public, in the URL anyway).
+function rememberSchool(slug) {
+  try { if (SCHOOL_SLUG_RE.test(slug || "")) window.localStorage.setItem(LAST_SCHOOL_KEY, slug); } catch { /* best effort */ }
+}
+function forgetSchool(slug) {
+  try { if (window.localStorage.getItem(LAST_SCHOOL_KEY) === slug) window.localStorage.removeItem(LAST_SCHOOL_KEY); } catch { /* best effort */ }
+}
+
 // School slug from URL path: qritiko.com/s/school-slug
 const urlSchoolSlug = typeof window !== "undefined"
   ? (window.location.pathname.split("/s/")[1]?.split("/")[0] || null)
   : null;
+
+// ── "📲 Install app" (top right of a school's landing page) — 2026-12-04 ──
+// Chrome / Edge / Android / Chromebook fire `beforeinstallprompt` when the app can be installed.
+// It is kept here (it can fire before React renders) and shown when the button is pressed — once:
+// a prompt cannot be reused. iPhone / iPad have no such event; there the button explains Share →
+// Add to Home Screen. Nothing shows when the page already runs as the installed app.
+let installEvt = null;          // the deferred beforeinstallprompt event
+let installedNow = false;       // `appinstalled` fired on this page
+const installSubs = new Set();
+const installNotify = () => installSubs.forEach((fn) => fn());
+function installSubscribe(fn) { installSubs.add(fn); return () => { installSubs.delete(fn); }; }
+function installSnapshot() { return installedNow ? "done" : installEvt ? "ready" : ""; }
+function takeInstallEvent() { const e = installEvt; installEvt = null; installNotify(); return e; }
+// iPadOS Safari asks for the desktop site, so an iPad says "Macintosh" — told apart by its touch screen.
+const IS_IOS = typeof navigator !== "undefined" && (/iPad|iPhone|iPod/.test(navigator.userAgent || "")
+  || (/Macintosh/.test(navigator.userAgent || "") && navigator.maxTouchPoints > 1));
+const RUNNING_AS_APP = typeof window !== "undefined" && isStandaloneApp();
+if (typeof window !== "undefined") {
+  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvt = e; installNotify(); });
+  window.addEventListener("appinstalled", () => { installEvt = null; installedNow = true; installNotify(); });
+  // index.html pointed this school page at /s/{slug}/manifest.webmanifest. Only Vercel serves a
+  // manifest there (vercel.json). Wherever that address answers with anything else (the dev server,
+  // a broken rewrite) the page goes back to the root manifest: installing keeps working exactly as
+  // before, the icon just opens "/" (and the launch rule above takes it to the school).
+  try {
+    const href = document.querySelector('link[rel="manifest"]')?.getAttribute("href") || "";
+    if (/^\/s\/[a-z0-9-]+\/manifest\.webmanifest$/.test(href)) {
+      fetch(href).then((r) => (r.ok ? r.text() : "")).then((text) => {
+        let good = false;
+        try { const m = JSON.parse(text); good = typeof m?.start_url === "string" && Array.isArray(m?.icons) && m.icons.length > 0; }
+        catch { good = false; }
+        if (!good) document.querySelectorAll('link[rel="manifest"]').forEach((l) => l.setAttribute("href", "/manifest.webmanifest"));
+      }).catch(() => { /* offline: nothing to decide — and nothing can be installed offline anyway */ });
+    }
+  } catch { /* never let this stop the app */ }
+}
 
 
 const DEFAULT_RUBRIC = [
@@ -607,7 +671,7 @@ const DIV_CODES     = { "Elementary": "Elem", "Junior High School": "JHS", "Seni
 // ⚠️ KEEP THIS CURRENT. Any change that affects what admins or judges see or do must update
 // this text, ADMIN_HELP_UPDATED, AdminInstructions.md and JudgeInstructions.md in the SAME
 // commit (CLAUDE.md rule 56). Plain strings only — rendered as text, never as HTML.
-const ADMIN_HELP_UPDATED = "2026-11-23";
+const ADMIN_HELP_UPDATED = "2026-12-04";
 const ADMIN_HELP = [
   { title: "How this system works", icon: "🧭", items: [
     "Your fair lives at qritiko.com/s/your-school. Share only that link — never another address (judges' unsynced scores are tied to the address they used).",
@@ -639,6 +703,7 @@ const ADMIN_HELP = [
     "Once booths and codes are settled: Projects tab → 🏷️ Booth code cards → 🖨 Print, one card per booth. If a project changes afterwards the tab tells you which cards to reprint.",
     "The day before: ⬇ Download Projects CSV and 🖨 Export Project List PDF (print one), and print a few blank paper score sheets in case the app is unavailable. See Data safety → 'What is the event-day backup plan?'.",
     "Dry run: on a spare tablet sign in as judge number 1, score one project, check it on Overview, then remove that judge on the Judges tab (or Reset All Data).",
+    "Put Qritiko on each tablet's home screen BEFORE judges sign in: open your school link and tap 📲 Install app (top right). Android tablets and Chromebooks show their own Install box; an iPad shows the steps (Share ⬆ → Add to Home Screen → Add). The icon opens your school's page and updates itself. On an iPad the Home Screen app keeps its own sign-in, separate from Safari — so install first, sign in from the icon, and use only the icon from then on.",
     "Give each judge: the school link, the invite code and their judge number — all three are on the Overview tab. They do not choose a department; their number decides it. Have them sign in at the briefing, and show them ❓ How to judge (or hand out the printed judge guide).",
   ]},
   { title: "Do", icon: "👍", items: [
@@ -785,6 +850,9 @@ const ADMIN_HELP = [
   { title: "Judges", icon: "🧑‍⚖️", faq: [
     ["What does 'Judges signed in 0/15' on the Overview mean?", "Judges who have signed in so far / judge numbers in use (the numbers ticked in Setup → Judges). A judge ticked into several departments counts once. It goes up as judges sign in at the briefing."],
     ["How do judges learn the app?", "On their tablet: ❓ How to judge, on the sign-in screen and above their project list — 9 steps with pictures of the real screens, plus quick answers for when something goes wrong. It works offline. Help → 🧑‍⚖️ Judge guide shows you the same and prints it for the briefing."],
+    ["Can judges put the app on the tablet's home screen?", "Yes. On your school's page tap 📲 Install app (top right). Android tablets, Chromebooks and Chrome / Edge on a computer show their own Install box; an iPad or iPhone shows the steps (Share ⬆ → Add to Home Screen → Add). The icon opens your school's page, works offline like the website, and updates itself — there is nothing to re-install when the app changes (an open app picks up a new version the next time it is opened). Do it BEFORE the judge signs in: on an iPad the Home Screen app has its own sign-in, separate from Safari, so a judge already signed in in Safari would have to sign in again from the icon — which needs Allow Transfer — and scores still waiting to send stay in Safari. On Android and Chromebooks the browser and the icon share the sign-in."],
+    ["I don't see 📲 Install app.", "It appears only on your school's start page, and only when that device can install the app right now — not when Qritiko is already installed there, not inside the installed app, and not in a browser that cannot install apps. Android / Chromebook: use the browser menu ⋮ → Install app (or Add to Home screen). iPad / iPhone: open the page in Safari, then Share ⬆ → Add to Home Screen."],
+    ["The home-screen icon opens the Qritiko homepage, not our school.", "That icon was added from the homepage or before 2026-12-04. It now goes to the school that device opened last. If it still shows the homepage, delete the icon and add it again from your school's page with 📲 Install app."],
     ["A judge's tablet says the server has not accepted a score after several tries (Alerts: 'server refusing').", "The scores are safe on that tablet — tell the judge NOT to sign out or clear the browser. The usual cause: that judge number was signed in on another tablet since then. Each tablet that signs in gets its own key, and the server accepts a judge's scores only from the tablet that signed in last. Carry on judging on that tablet (or press Allow Transfer and sign in again), and send the IT Logs report (OFFLINE_SYNC_FAILED) to your technical contact so the stuck scores can be checked."],
     ["A judge's tablet died.", "Judges tab → Allow Transfer on that judge (Admin PIN). Within 10 minutes the judge signs in on the new device with the same judge number and invite code. Their scores are kept. From then on only the NEW tablet can save that judge's scores — the old one is switched off. If the box says \"The transfer was NOT approved\", nothing was saved — check the internet and press Approve transfer again."],
     ["Finalize is greyed out and says a judge raised a concern.", "A judge's concern blocks Finalize until it is resolved. Talk to that judge: they press Revise my validation and approve. If they have left, press Clear concern next to their name on the Validation tab — they go back to Pending (it is logged). A judge who simply has not validated yet does not block Finalize."],
@@ -849,7 +917,7 @@ const JUDGE_GUIDE = [
   { img: "judge-1-open", title: "Open the fair",
     intro: "On the tablet, open the link your coordinator gave you (qritiko.com/s/…).",
     points: ["Tap I'm a Judge."],
-    tip: "Use only that link — never another address. The tablet remembers your sign-in for that address only." },
+    tip: "Use only that link — never another address. The tablet remembers your sign-in for that address only. 📲 Install app (top right, when shown) puts Qritiko on the home screen — do it before you sign in." },
   { img: "judge-2-signin", title: "Sign in",
     points: [
       "Type your judge number — just the number, e.g. 3.",
@@ -912,6 +980,7 @@ const JUDGE_FAQ = [
   ["The team is not at the booth.", "Skip it, go to your next project, and tell the coordinator — they can mark it as a no-show so it leaves your list."],
   ["The tablet shows another judge's number.", "It is still signed in as an earlier judge. Tell the coordinator — do not use it as is. They can sign it out, or move your sign-in to it with Allow Transfer."],
   ["My tablet died, or I have to use another tablet.", "Tell the coordinator. They press Allow Transfer for your number; within 10 minutes sign in on the other tablet with the same number and invite code. Scores already sent are kept. Scores that were only on the old tablet are not — get it online first if you can."],
+  ["Can I put Qritiko on the tablet's home screen?", "Yes — on the school's start page tap 📲 Install app (top right) and follow it (on an iPad: Share ⬆ → Add to Home Screen → Add), then open Qritiko from its icon. On an iPad do it BEFORE you sign in: the icon has its own sign-in, separate from Safari. Already signed in? Keep using what you signed in with, or ask the coordinator."],
   ["\"…is already signed in. Ask the admin to approve a device transfer.\"", "Your number is signed in on another tablet (or this one, earlier). Ask the coordinator to press Allow Transfer, then sign in again."],
   ["\"Too many attempts. Try again in N seconds.\"", "5 wrong invite codes lock this tablet for 5 minutes. Wait, then type the code carefully — capitals do not matter. Ask the coordinator if unsure."],
   ["I left the scoring screen before submitting.", "Nothing is lost. The project shows ✎ Draft — not submitted; open it and your answers come back (Discard draft starts over)."],
@@ -2281,6 +2350,23 @@ const CSS = `
   .help-link{display:inline-flex;align-items:center;gap:.35rem;background:none;border:1.5px solid var(--bd);border-radius:999px;
     padding:.45rem .9rem;min-height:40px;color:var(--navy);font-family:var(--ff-b);font-size:.88rem;font-weight:600;cursor:pointer;}
   .help-link:hover{background:var(--s2);}
+  /* "📲 Install app" — top right of a school's landing page (2026-12-04). Scrolls with the page. On a
+     narrow phone the page starts lower (.has-install) so the button never covers the school's logo. */
+  .install-bar{position:absolute;top:.75rem;right:.75rem;top:max(.75rem, env(safe-area-inset-top));right:max(.75rem, env(safe-area-inset-right));z-index:5;
+    display:flex;justify-content:flex-end;max-width:calc(100% - 1.5rem);}
+  .install-btn{display:inline-flex;align-items:center;gap:.4rem;background:var(--bg);border:1.5px solid var(--navy);border-radius:999px;
+    padding:.5rem 1rem;min-height:44px;color:var(--navy);font-family:var(--ff-b);font-size:.92rem;font-weight:700;cursor:pointer;
+    box-shadow:0 2px 10px rgba(30,58,95,.12);white-space:nowrap;}
+  .install-btn:hover{background:var(--s2);}
+  .install-done{display:inline-block;background:var(--green-l);border:1px solid #05966940;border-radius:12px;padding:.5rem .85rem;
+    color:var(--green);font-family:var(--ff-b);font-size:.88rem;font-weight:600;line-height:1.35;text-align:right;}
+  @media(max-width:520px){ .center.has-install{padding-top:4.75rem;} }
+  .modal-box.info{border-color:var(--bd);box-shadow:0 24px 80px rgba(30,58,95,.14);}
+  .modal-box.info h2{color:var(--navy);}
+  .install-steps{text-align:left;margin:0 0 1rem 1.25rem;padding:0;color:var(--text);font-size:.95rem;line-height:1.55;}
+  .install-steps li{margin-bottom:.5rem;}
+  .modal-box p.install-note{text-align:left;font-size:.88rem;margin-bottom:.75rem;}
+  .modal-box p.install-note:last-of-type{margin-bottom:1.25rem;}
   /* Participation-form scanner */
   .scan-panel{background:var(--s1);border:1px solid var(--bd);border-radius:var(--r);padding:1rem 1.1rem;margin-bottom:.75rem;}
   .scan-actions{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;margin-top:.65rem;}
@@ -2741,6 +2827,21 @@ export default function App() {
   const [judgeHelp,  setJudgeHelp]   = useState(false);
   const [helpView,   setHelpView]    = useState("guide");   // guide | judges | faq
   const [helpQuery,  setHelpQuery]   = useState("");
+  // "📲 Install app" (2026-12-04): "ready" = the browser offered to install, "done" = installed now.
+  const installState = useSyncExternalStore(installSubscribe, installSnapshot, () => "");
+  const [installHelp, setInstallHelp] = useState(false);   // iPhone / iPad: the Add to Home Screen steps
+  // The browser's own install box (Chrome / Edge / Android / Chromebook), or the iPhone / iPad steps.
+  // prompt() is called straight from the tap (it needs the tap) and only once per event.
+  function installApp() {
+    const e = takeInstallEvent();
+    if (!e) { if (IS_IOS) setInstallHelp(true); return; }
+    let shown;
+    try { shown = e.prompt(); } catch (err) { shown = Promise.reject(err); }
+    Promise.resolve(shown).then(() => e.userChoice).then((c) => {
+      const outcome = c?.outcome === "accepted" || c?.outcome === "dismissed" ? c.outcome : "unknown";
+      addItLog("INFO", "SYSTEM", "APP_INSTALL_PROMPT", `Install app: ${outcome}`, { outcome });
+    }).catch(() => { /* the browser refused to show it — the menu's Install still works */ });
+  }
 
   // Setup tab (departments + project categories)
   const [deptEdits,    setDeptEdits]    = useState({});  // { [deptId]: { name, code } } — only while editing
@@ -3586,11 +3687,12 @@ export default function App() {
       // "School Not Found" — now the device's last good copy of the school is used, and with no
       // copy the page says it cannot reach the server and keeps retrying.
       let school = data || null;
-      if (school) cacheSet(`school_${urlSchoolSlug}`, school);
+      if (school) { cacheSet(`school_${urlSchoolSlug}`, school); rememberSchool(school.slug); }
       else if (error && error.code !== "PGRST116") {
         school = cacheGet(`school_${urlSchoolSlug}`);
         if (!school) setSchoolUnreachable(true);
       }
+      else forgetSchool(urlSchoolSlug);   // no such school: an installed app must not keep opening it
       if (school) setCurrentSchool(school);
       setSchoolLoading(false);
       return school;
@@ -8612,10 +8714,36 @@ export default function App() {
   );
 
   /* LANDING */
+  // "📲 Install app" top right: when the browser offers to install, or on an iPhone / iPad (steps).
+  // Never inside the installed app itself.
+  const showInstall = !RUNNING_AS_APP && (installState !== "" || IS_IOS);
   if (view === "landing") return (
     <div className="app"><style>{CSS}</style>{backdrop}
       <div className="glow" />
-      <div className="center" style={{ position:"relative" }}>
+      {showInstall && (
+        <div className="install-bar">
+          {installState === "done"
+            ? <span className="install-done" role="status" data-testid="install-done">✓ Installed — open Qritiko from its icon</span>
+            : <button type="button" className="install-btn" data-testid="install-app" onClick={installApp}>📲 Install app</button>}
+        </div>
+      )}
+      {installHelp && (
+        <div className="modal-overlay" onClick={e => { if (e.target === e.currentTarget) setInstallHelp(false); }}>
+          <div className="modal-box info" role="dialog" aria-modal="true" aria-label="Add Qritiko to your Home Screen" data-testid="install-help">
+            <div className="ico">📲</div>
+            <h2>Add to your Home Screen</h2>
+            <ol className="install-steps">
+              <li>Tap the <b>Share</b> button ⬆ (a square with an arrow) — at the top of Safari on an iPad, at the bottom on an iPhone.</li>
+              <li>Scroll down and tap <b>Add to Home Screen</b>.</li>
+              <li>Tap <b>Add</b>. From now on open <b>Qritiko</b> from its icon — it opens {currentSchool?.name || "this school"}.</li>
+            </ol>
+            <p className="install-note"><b>Do this before you sign in.</b> The Home Screen app keeps its own sign-in, separate from Safari. If you already signed in as a judge in Safari, keep using Safari today.</p>
+            <p className="install-note">No “Add to Home Screen”? Open this page in Safari first.</p>
+            <button type="button" className="btn" autoFocus onClick={() => setInstallHelp(false)}>Got it</button>
+          </div>
+        </div>
+      )}
+      <div className={showInstall ? "center has-install" : "center"} style={{ position:"relative" }}>
         <div className="school-banner">
           <SchoolLogo src={logoUrl} name={currentSchool?.name} size={88} pending={brandPending} />
           <div className="school-name">{currentSchool?.name || <span>Science Fair</span>}</div>
