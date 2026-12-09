@@ -10,7 +10,9 @@
 > Single source of truth for AI-assisted development. Read it before changing anything.
 > Do not delete it. When code and this file disagree, the code wins — then fix this file.
 >
-> Last reviewed: 2026-12-04 (**📲 Install app** top right of every school's landing page, and school pages link their OWN manifest so the home-screen icon opens that school, not the platform homepage — rule 89, Change History. Before that, 2026-11-22: **no-show projects** — an admin mark that skips the visits nobody made, never a score — rule 87; the live data synced to the organiser's entry sheet (4) and the NEW 12-judge / 16-round schedule imported and verified — see Live status. Before that, 2026-11-19: **Booth code cards** on the Projects tab: one printable card per project, printed from the live list, with a record of what was printed so a changed project is flagged for a reprint — see Change History. Before that, 2026-11-16: **winners per department OR per category, chosen on the Awards tab**; per category has no Best in Category and ranks restart per category — rule 86; stress-tested with 15 judges. Before that, **audit finding F04 fixed**: a judge may no longer validate while their device still holds unsent scores — validating used to strand that score permanently; see Change History and rule 85. The rest of that external audit is deliberately NOT actioned before the fair — see Known gaps. Before that, 2026-11-13: pre-event STRESS TEST against a separate staging project — 10 scenarios, 3,706 writes, 0 errors, verdict GO; see Change History, `tests/stress/REPORT.md` and `tests/stress/SESSION-LOG.md`. No app code changed. Before that, 2026-11-06: judging-schedule template + booth template; the head's FINAL schedule imported on live and verified for all 15 judges — see Change History; 2026-11-05: illustrated guides: the judge's "❓ How to judge" screen, the admin Help tab's step-by-step + judge guide + searchable Q&A, screenshots by `npm run help:shots`, help text corrected against the code — rule 84; before that 2026-11-04: pre-event audit fixes F1–F17, deployed `a88bb98` with migrations 2026-11a/11b run on live — every fix, test and revert hash in [FIXES_2026-11.md](FIXES_2026-11.md); migrations 2026-11a/11b; earlier: 2026-10-21 Phase 3: award groups + the Awards tab; the PreK & SPED form — ribbons, shared places; minimum to place back to 0; Phase 2: the judging schedule — rounds, times, booths, printouts; Phase 1: the 2026-27 forms, drafts, safety concerns; plan to the 2026-12-11 fair — see Live status and Change History).
+> Last reviewed: 2026-12-09 (**"Is this app up to date?"** under the cards on every school's landing page — /version.json vs
+> the build the page runs, with ⟳ Update now — rule 89g; an installed app "stopped working" on new Android tablets is recorded
+> under Known gaps, not reproduced. Before that, 2026-12-04: **📲 Install app** top right of every school's landing page, and school pages link their OWN manifest so the home-screen icon opens that school, not the platform homepage — rule 89, Change History. Before that, 2026-11-22: **no-show projects** — an admin mark that skips the visits nobody made, never a score — rule 87; the live data synced to the organiser's entry sheet (4) and the NEW 12-judge / 16-round schedule imported and verified — see Live status. Before that, 2026-11-19: **Booth code cards** on the Projects tab: one printable card per project, printed from the live list, with a record of what was printed so a changed project is flagged for a reprint — see Change History. Before that, 2026-11-16: **winners per department OR per category, chosen on the Awards tab**; per category has no Best in Category and ranks restart per category — rule 86; stress-tested with 15 judges. Before that, **audit finding F04 fixed**: a judge may no longer validate while their device still holds unsent scores — validating used to strand that score permanently; see Change History and rule 85. The rest of that external audit is deliberately NOT actioned before the fair — see Known gaps. Before that, 2026-11-13: pre-event STRESS TEST against a separate staging project — 10 scenarios, 3,706 writes, 0 errors, verdict GO; see Change History, `tests/stress/REPORT.md` and `tests/stress/SESSION-LOG.md`. No app code changed. Before that, 2026-11-06: judging-schedule template + booth template; the head's FINAL schedule imported on live and verified for all 15 judges — see Change History; 2026-11-05: illustrated guides: the judge's "❓ How to judge" screen, the admin Help tab's step-by-step + judge guide + searchable Q&A, screenshots by `npm run help:shots`, help text corrected against the code — rule 84; before that 2026-11-04: pre-event audit fixes F1–F17, deployed `a88bb98` with migrations 2026-11a/11b run on live — every fix, test and revert hash in [FIXES_2026-11.md](FIXES_2026-11.md); migrations 2026-11a/11b; earlier: 2026-10-21 Phase 3: award groups + the Awards tab; the PreK & SPED form — ribbons, shared places; minimum to place back to 0; Phase 2: the judging schedule — rounds, times, booths, printouts; Phase 1: the 2026-27 forms, drafts, safety concerns; plan to the 2026-12-11 fair — see Live status and Change History).
 
 ---
 
@@ -38,7 +40,7 @@ and runs its own fair with isolated data, its own rubric and its own admin login
 | Deploy | Push to `main` → auto-deploys. No manual steps |
 | Base schema | [supabase/schema-v2.sql](supabase/schema-v2.sql) (**base only**) + every migration below, in order |
 | Tests | `npm test` — mocked scan API + mocked registration email + real-Postgres (PGlite) migration/RLS/Storage-policy suite (311 checks). Run after any `supabase/*.sql` or `api/` change |
-| Browser tests | `npm run test:e2e` — real app in Edge with Supabase + scan API faked (`scripts/e2e/mock.mjs`): school sign-up, admin, scanner, judge, Setup tab, public registration, phone/tablet widths, multi-judge judging (`judging.e2e.mjs`), the 2026-27 forms + drafts + safety (`rubrics-2627.e2e.mjs`), the judging schedule (`schedule.e2e.mjs`), the PreK & SPED form (`prek-sped.e2e.mjs`), awards (`awards.e2e.mjs`). Start the dev server first (see the file header). 2026-11 added save-robust, offline-start, realtime-reconnect (a fake realtime server via `page.routeWebSocket`), awards-integrity, finalize-gates, signin-guard, share-links, admin-actions, judge-ux, judge-identity; 2026-11-05 help-guide (the illustrated guides); 2026-11-06 schedule-template; 2026-11-16 validate-queued, awards-category; 2026-11-19 code-cards (20). 2026-11-19 code-cards; 2026-11-22 no-show; 2026-12-04 install-app. **780 checks across 41 files, 0 failures** (2026-12-04, every file run; the 40 older files give identical per-file counts on the code before and after the install-app change — 742 = the 741 of 2026-11-23 + rubrics-2627's 2026-11-24 check. ⚠️ validate-queued prints "All checks passed — N passed", not "N passed, M failed": count it when summing). `npm run help:shots` (same dev server) re-takes the guide screenshots — not a test |
+| Browser tests | `npm run test:e2e` — real app in Edge with Supabase + scan API faked (`scripts/e2e/mock.mjs`): school sign-up, admin, scanner, judge, Setup tab, public registration, phone/tablet widths, multi-judge judging (`judging.e2e.mjs`), the 2026-27 forms + drafts + safety (`rubrics-2627.e2e.mjs`), the judging schedule (`schedule.e2e.mjs`), the PreK & SPED form (`prek-sped.e2e.mjs`), awards (`awards.e2e.mjs`). Start the dev server first (see the file header). 2026-11 added save-robust, offline-start, realtime-reconnect (a fake realtime server via `page.routeWebSocket`), awards-integrity, finalize-gates, signin-guard, share-links, admin-actions, judge-ux, judge-identity; 2026-11-05 help-guide (the illustrated guides); 2026-11-06 schedule-template; 2026-11-16 validate-queued, awards-category; 2026-11-19 code-cards (20). 2026-11-19 code-cards; 2026-11-22 no-show; 2026-12-04 install-app; 2026-12-09 version-check (20). **800 checks across 42 files, 0 failures** (2026-12-09, every file run; the 41 older files give the same per-file counts as on 2026-12-04. Before that: 780 across 41 files, 2026-12-04, every file run; the 40 older files give identical per-file counts on the code before and after the install-app change — 742 = the 741 of 2026-11-23 + rubrics-2627's 2026-11-24 check. ⚠️ validate-queued prints "All checks passed — N passed", not "N passed, M failed": count it when summing). `npm run help:shots` (same dev server) re-takes the guide screenshots — not a test |
 | Server env vars | `GEMINI_API_KEY` (paid key), optional `GEMINI_MODEL`, `RESEND_API_KEY`, `EMAIL_FROM` — Vercel only, never `VITE_` |
 | Staging (tests only) | A **separate** Supabase project holding only FAKE data, used by `tests/stress/` (rule 88). Its URL + keys live ONLY in `tests/stress/.env.stress.local` (gitignored) — never in Vercel, never in `.env`, never in a tracked file (not even its project id: the repo is public). Rebuilt 2026-11-30; kept until after the fair; empty between test runs |
 
@@ -123,7 +125,7 @@ The v1 Vercel project was deleted 2026-09-30. **Do not resurrect v1.**
 │                                  help/*.webp (the guides' screenshots — made by scripts/e2e/help-shots.mjs, rule 84)
 ├── graphify-out/                ← knowledge graph (GRAPH_REPORT.md, graph.json)
 ├── index.html                   ← PWA meta tags
-├── vite.config.js               ← Vite + vite-plugin-pwa
+├── vite.config.js               ← Vite + vite-plugin-pwa; writes dist/version.json = { build } (the landing page's update check)
 ├── vercel.json                  ← rewrites /s/:slug/manifest.webmanifest → /manifest.webmanifest (per-school manifest, rule 89 — must stay FIRST), then /s/:slug(/*) → index.html
 ├── .env / .env.example          ← VITE_SUPABASE_URL + VITE_SUPABASE_ANON_KEY only
 ├── .npmrc                       ← legacy-peer-deps=true (vite-plugin-pwa on Vite 8)
@@ -197,7 +199,7 @@ files, no Tailwind, no CSS modules.
 |---|---|
 | `school-select` | Platform marketing homepage — enter a slug or register a school |
 | `school-register` | School sign-up — auth user, school row (PIN hashed by trigger), settings, departments, rubric |
-| `landing` | Per-school landing — Judge / Admin cards (+ "LIVE RESULTS" card while a share link is live; **📲 Install app** top right when the device can install — rule 89) |
+| `landing` | Per-school landing — Judge / Admin cards (+ "LIVE RESULTS" card while a share link is live; **📲 Install app** top right when the device can install — rule 89; the "Is this app up to date?" line under the cards — rule 89g) |
 | `judge-register` | Judge sign-in (department + alias + invite code) |
 | `judge-home` | Judge's project list, progress, validation, deliberation notes. **With a judging schedule** (2026-10p): the morning in round order (R#, time, code, booth; breaks; "free") and a NEXT card |
 | `judge-scoring` | Scoring form for one project |
@@ -514,6 +516,11 @@ with their real average, and the medals pass to the next projects that do qualif
   the school. The app fetches that address once and goes back to `/manifest.webmanifest` if it is not a manifest (dev server,
   `vite preview`, a broken rewrite). An installed app that opens at `/` goes ONCE per launch to `sf_last_school_slug`.
   ⚠️ On iOS the home-screen app has its OWN storage (sign-in, queue, drafts) separate from Safari — install BEFORE signing in.
+- **Is this app up to date? (2026-12-09, rule 89g):** under the landing page's Judge / Admin cards — `✓ App up to date · version
+  <APP_BUILD>`, an amber **⚠ A newer version of the app is available** (both versions + **⟳ Update now**: `reg.update()`, then the
+  page restarts on the new service worker; 15 s fallback reload), or "could not check for updates" + Check again. `/version.json`
+  is fetched once per page load (`checkAppVersion`). Proven on two scratch builds with the real service worker: the cached copy
+  says "newer", Update now lands on the new build, it still opens offline afterwards, and a plain re-open updates by itself.
 
 | localStorage key | Content |
 |---|---|
@@ -531,6 +538,7 @@ with their real average, and the medals pass to the next projects that do qualif
 | `sf_cache_*` | Last good copy of the school row (`sf_cache_school_<slug>`) and of departments, categories, settings, schedule, projects (public columns only), rubrics (`sf_cache_<sid>_<table>`) — used only when a read fails (F4, `cachedRead`) |
 | `sf_last_school_slug` | The school this device last opened (slug only; set when a school resolves, removed when that slug is "not found" — never on a failed read). An installed app opening `/` goes there once per launch (2026-12-04, rule 89) |
 | sessionStorage `sf_launch_routed` | "This launch was already routed" — so going Home again in the same app session stays on the homepage |
+| sessionStorage `sf_update_tried` | "⟳ Update now was pressed in this app session" — a version still old after the restart gets the "close the app completely" advice (2026-12-09) |
 
 ---
 
@@ -839,6 +847,8 @@ installEvt, installSubscribe, installSnapshot() → "ready"|"done"|"", takeInsta
 IS_IOS, RUNNING_AS_APP      // iPadOS = "Macintosh" UA + maxTouchPoints > 1; RUNNING_AS_APP = isStandaloneApp() at load
 installApp()                // App: prompt() once (it needs the tap) → IT log APP_INSTALL_PROMPT {outcome}; iOS → installHelp modal
 // App reads it with useSyncExternalStore(installSubscribe, installSnapshot) — no setState in an effect, no compiler bailout
+verState, verSubscribe, verSnapshot, checkAppVersion(force), updateAppNow(), UPDATE_TRIED_AT_LOAD   // module, below isStandaloneApp():
+                            // the landing page's "Is this app up to date?" line (rule 89g); App reads it with useSyncExternalStore
 
 // Admin / security
 verifyAdminPin(pin)          // verify_school_pin RPC → boolean
@@ -1182,6 +1192,11 @@ generateRegNum(div, cat, projNum)   // "{DivCode}-{CatCode}-{NNN}"
     once per launch (sessionStorage), only for a slug matching `create_school()`'s rule; a "not found" school is forgotten,
     an unreachable one is not. (f) iOS keeps the home-screen app's storage SEPARATE from Safari: every help text says
     "install before you sign in" — keep it that way (a judge who switches loses the sign-in and strands queued scores in Safari).
+    (g) **The "Is this app up to date?" line (2026-12-09)** compares `/version.json` (vite.config.js writes it at every build
+    and the dev server answers it) with `APP_BUILD`. Keep `.json` OUT of the workbox `globPatterns` and keep the fetch
+    `cache: "no-store"` + `?t=`: a precached or HTTP-cached version.json would say "up to date" forever. Only a real answer
+    with a `build` string may say "outdated" — an error, offline, HTML or `{}` is "could not check", never "newer version".
+    "⟳ Update now" restarts the page only from a tap on `landing`; it never runs by itself (autoUpdate already does that).
 
 **Illustrated guides (2026-11-05)**
 84. **The guide pictures are real screenshots, made by `npm run help:shots`** (`scripts/e2e/help-shots.mjs`: the app on
@@ -1261,6 +1276,26 @@ Migrations table above, and say in the commit whether it is coupled to the app b
 ## 🐛 Change History (condensed)
 
 Full detail is in the git log for each commit.
+
+**2026-12-09 — "Is this app up to date?" on every school's landing page** (no migration, no data; rule 89g).
+Asked by the organiser after a real-tablet test: last year's tablet still had its icon and showed the new layout — "can the
+old app check it is the latest version?" — and on NEW tablets the icon installed from Chrome would not open ("stopped working").
+- **The line**, under the Judge / Admin cards: ✓ App up to date · version `<APP_BUILD>` · or an amber "⚠ A newer version of the
+  app is available" with both versions and **⟳ Update now** · or "could not check for updates (no internet?)" + Check again.
+  `vite.config.js` writes `dist/version.json = { build }` (and the dev server answers it); the page fetches it once per load,
+  `no-store`. Never on judge / admin screens. Module-level store + `useSyncExternalStore` (like the install button).
+- **Proven with the real service worker** on two scratch builds (A, B) served like Vercel: A cached and controlling → "up to
+  date"; offline → "could not check"; B deployed but the browser not yet aware → A says "newer version" naming B; Update now →
+  page runs B, still opens offline on B; a plain re-open of an outdated copy updates BY ITSELF (autoUpdate). 10/10.
+- **The "stopped working" report is NOT fixed — not reproducible here** (see Known gaps): the live manifest, icons, start page and
+  service worker were all checked and are correct; the message comes from Android before the page loads. Help gained the steps.
+Help: 2 admin Q&As (how to know a tablet is up to date; "stopped working"), checklist line, JUDGE_FAQ entry, `ADMIN_HELP_UPDATED`
+→ 2026-12-09, AdminInstructions (§4 table + steps, checklist), JudgeInstructions. Guide screenshots unchanged: judge-1-open was
+re-taken and compared — the line sits outside its crop (original file kept).
+Tests: new `scripts/e2e/version-check.e2e.mjs` (20). **Mutation-tested: 5 of 5 caught** (always "up to date", Update now not
+restarting, a failed answer read as "newer", checking on every landing visit, no "still old" advice). Full browser suite
+**800/800 across 42 files** (every older file's count unchanged); `npm test` 311/311. Lint per rule unchanged (28 purity /
+5 immutability; identical finding list); build clean, version.json not precached.
 
 **2026-12-04 — 📲 Install app on every school's landing page; the icon opens the school** (no migration; rule 89).
 Asked by the organiser: an install option top right of the school page so tablets can open the app from a home-screen icon.
@@ -2518,6 +2553,16 @@ text — keep rule 56.
 
 ### Known gaps (not yet fixed)
 
+- **"The installed app stopped working" on NEW Android tablets (reported 2026-12-09, NOT reproduced).** The organiser installed
+  from Chrome on new tablets; the icon would not open and the tablet said it "stopped working". An old tablet's icon from last
+  year works and updated itself. Checked 2026-12-09, all fine: the live manifest at `/` and `/s/{slug}/` (valid JSON,
+  `application/manifest+json`, start_url `./`, scope `/`), all three icons (real PNGs, declared sizes), the start page and
+  `sw.js`. An Android "stopped working" box comes from the native WebAPK shell, before any of our JS runs, so no IT-log entry
+  can exist for it. Unconfirmed suspects: an out-of-date Chrome / Android System WebView on a brand-new tablet, a device without
+  Google Play (WebAPKs are installed through it), or the manifest's `orientation: portrait-primary` (Android 8.0 crashes a
+  translucent activity that requests a fixed orientation). Help gives the steps (restart → update Chrome + WebView → reinstall
+  before sign-in → judge in Chrome / "Create shortcut"). **Next: get the tablet model, Android version and the exact message**
+  before changing the manifest — the orientation lock is shared by every installed app, including the ones that work.
 - **Installed app (2026-12-04, rule 89):** on an iPad the home-screen app has its own sign-in and offline queue, separate from
   Safari — a judge who signed in in Safari and then opens the icon is signed out there (Allow Transfer needed) and any queued
   score stays in Safari. Documented everywhere as "install before you sign in"; not enforced in code. The manifest keeps

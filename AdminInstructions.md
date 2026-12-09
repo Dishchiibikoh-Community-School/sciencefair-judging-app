@@ -242,6 +242,8 @@ Run through this a few days before, not on the morning of.
 - [ ] **Print the judge guide** for the briefing (Help & FAQ → 🧑‍⚖️ Judge guide → 🖨 Print the judge guide) and show judges **❓ How to judge** on their tablets.
 - [ ] **Put Qritiko on each tablet's home screen** *before* judges sign in: open the school link and tap
   **📲 Install app** (top right). See [Put the app on the tablets' home screens](#4-put-the-app-on-the-tablets-home-screens).
+- [ ] **Check every tablet runs the newest version:** on its start page the line under the Judge and Admin cards says
+  **✓ App up to date**. If it says *A newer version of the app is available*, tap **⟳ Update now**.
 
 ---
 
@@ -571,6 +573,26 @@ Chromebook use the browser menu **⋮ → Install app**; on an iPad use Safari's
 
 **An older icon opens the Qritiko homepage?** It now goes to the school that device opened last. If it still shows
 the homepage, delete the icon and add it again from your school's page.
+
+**Is this tablet on the newest version?** Look under the Judge and Admin cards on the start page:
+
+| The line says | Meaning / what to do |
+|---|---|
+| **✓ App up to date · version …** | Newest version. Every up-to-date tablet shows the same version. |
+| **⚠ A newer version of the app is available** | This tablet still runs an older copy. Tap **⟳ Update now** — the app restarts in a few seconds; sign-ins, drafts and scores not sent yet are kept. Still old? Close the app completely (swipe it away) and open it again with internet. |
+| **could not check for updates** | No internet right now. The app still works offline; **Check again** when connected. |
+
+An icon installed **last year does not need to be removed** — it updates itself, and this line shows you that it did.
+
+**The installed app says it "stopped working" or will not open?** That message comes from the tablet (Android)
+before Qritiko's page loads — your school's data is not affected. Try in this order:
+
+1. Restart the tablet.
+2. Play Store → update **Google Chrome** and **Android System WebView**, then open the icon again.
+3. Remove the icon (long-press → **Uninstall**) and install again from your school's page — **before** a judge signs in on that tablet.
+4. Still failing? Skip the icon: open your school link in **Chrome** and judge there (or Chrome menu **⋮ → Add to Home
+   screen → Create shortcut**, if offered — that icon opens in Chrome). Judging works exactly the same in Chrome,
+   offline included; on Android the icon and Chrome share the sign-in.
 
 ---
 

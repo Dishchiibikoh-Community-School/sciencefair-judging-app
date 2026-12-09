@@ -671,7 +671,7 @@ const DIV_CODES     = { "Elementary": "Elem", "Junior High School": "JHS", "Seni
 // ⚠️ KEEP THIS CURRENT. Any change that affects what admins or judges see or do must update
 // this text, ADMIN_HELP_UPDATED, AdminInstructions.md and JudgeInstructions.md in the SAME
 // commit (CLAUDE.md rule 56). Plain strings only — rendered as text, never as HTML.
-const ADMIN_HELP_UPDATED = "2026-12-04";
+const ADMIN_HELP_UPDATED = "2026-12-09";
 const ADMIN_HELP = [
   { title: "How this system works", icon: "🧭", items: [
     "Your fair lives at qritiko.com/s/your-school. Share only that link — never another address (judges' unsynced scores are tied to the address they used).",
@@ -703,7 +703,7 @@ const ADMIN_HELP = [
     "Once booths and codes are settled: Projects tab → 🏷️ Booth code cards → 🖨 Print, one card per booth. If a project changes afterwards the tab tells you which cards to reprint.",
     "The day before: ⬇ Download Projects CSV and 🖨 Export Project List PDF (print one), and print a few blank paper score sheets in case the app is unavailable. See Data safety → 'What is the event-day backup plan?'.",
     "Dry run: on a spare tablet sign in as judge number 1, score one project, check it on Overview, then remove that judge on the Judges tab (or Reset All Data).",
-    "Put Qritiko on each tablet's home screen BEFORE judges sign in: open your school link and tap 📲 Install app (top right). Android tablets and Chromebooks show their own Install box; an iPad shows the steps (Share ⬆ → Add to Home Screen → Add). The icon opens your school's page and updates itself. On an iPad the Home Screen app keeps its own sign-in, separate from Safari — so install first, sign in from the icon, and use only the icon from then on.",
+    "Put Qritiko on each tablet's home screen BEFORE judges sign in: open your school link and tap 📲 Install app (top right). Android tablets and Chromebooks show their own Install box; an iPad shows the steps (Share ⬆ → Add to Home Screen → Add). The icon opens your school's page and updates itself. On an iPad the Home Screen app keeps its own sign-in, separate from Safari — so install first, sign in from the icon, and use only the icon from then on. Then check each tablet's start page: the line under the Judge and Admin cards should say ✓ App up to date (if not, tap ⟳ Update now).",
     "Give each judge: the school link, the invite code and their judge number — all three are on the Overview tab. They do not choose a department; their number decides it. Have them sign in at the briefing, and show them ❓ How to judge (or hand out the printed judge guide).",
   ]},
   { title: "Do", icon: "👍", items: [
@@ -853,6 +853,8 @@ const ADMIN_HELP = [
     ["Can judges put the app on the tablet's home screen?", "Yes. On your school's page tap 📲 Install app (top right). Android tablets, Chromebooks and Chrome / Edge on a computer show their own Install box; an iPad or iPhone shows the steps (Share ⬆ → Add to Home Screen → Add). The icon opens your school's page, works offline like the website, and updates itself — there is nothing to re-install when the app changes (an open app picks up a new version the next time it is opened). Do it BEFORE the judge signs in: on an iPad the Home Screen app has its own sign-in, separate from Safari, so a judge already signed in in Safari would have to sign in again from the icon — which needs Allow Transfer — and scores still waiting to send stay in Safari. On Android and Chromebooks the browser and the icon share the sign-in."],
     ["I don't see 📲 Install app.", "It appears only on your school's start page, and only when that device can install the app right now — not when Qritiko is already installed there, not inside the installed app, and not in a browser that cannot install apps. Android / Chromebook: use the browser menu ⋮ → Install app (or Add to Home screen). iPad / iPhone: open the page in Safari, then Share ⬆ → Add to Home Screen."],
     ["The home-screen icon opens the Qritiko homepage, not our school.", "That icon was added from the homepage or before 2026-12-04. It now goes to the school that device opened last. If it still shows the homepage, delete the icon and add it again from your school's page with 📲 Install app."],
+    ["How do I know a tablet has the newest version of the app?", "Open your school's start page on it. Under the Judge and Admin cards a line says ✓ App up to date · version … — every up-to-date tablet shows the same version. An amber box 'A newer version of the app is available' means that tablet still runs an older copy: tap ⟳ Update now. The app restarts in a few seconds; sign-ins, drafts and scores not sent yet are kept. Still old? Close the app completely (swipe it away) and open it again while connected to the internet. 'Could not check for updates' means no internet right now — the app still works offline. An icon installed last year does not need to be removed: it updates itself, and this line shows you that it has."],
+    ["The installed app says it 'stopped working' or will not open.", "That message comes from the tablet itself (Android), before Qritiko's page even loads — your school's data is not affected. Try in this order: 1) restart the tablet; 2) Play Store → update Google Chrome and Android System WebView, then open the icon again; 3) remove the icon (long-press → Uninstall) and install again from your school's page with 📲 Install app — do this before a judge signs in on that tablet. If it still fails, skip the icon: open your school link in Chrome and judge there (or Chrome menu ⋮ → Add to Home screen → Create shortcut, if offered — that icon opens in Chrome). Judging works exactly the same in Chrome, offline included; on Android the icon and Chrome share the sign-in."],
     ["A judge's tablet says the server has not accepted a score after several tries (Alerts: 'server refusing').", "The scores are safe on that tablet — tell the judge NOT to sign out or clear the browser. The usual cause: that judge number was signed in on another tablet since then. Each tablet that signs in gets its own key, and the server accepts a judge's scores only from the tablet that signed in last. Carry on judging on that tablet (or press Allow Transfer and sign in again), and send the IT Logs report (OFFLINE_SYNC_FAILED) to your technical contact so the stuck scores can be checked."],
     ["A judge's tablet died.", "Judges tab → Allow Transfer on that judge (Admin PIN). Within 10 minutes the judge signs in on the new device with the same judge number and invite code. Their scores are kept. From then on only the NEW tablet can save that judge's scores — the old one is switched off. If the box says \"The transfer was NOT approved\", nothing was saved — check the internet and press Approve transfer again."],
     ["Finalize is greyed out and says a judge raised a concern.", "A judge's concern blocks Finalize until it is resolved. Talk to that judge: they press Revise my validation and approve. If they have left, press Clear concern next to their name on the Validation tab — they go back to Pending (it is logged). A judge who simply has not validated yet does not block Finalize."],
@@ -981,6 +983,7 @@ const JUDGE_FAQ = [
   ["The tablet shows another judge's number.", "It is still signed in as an earlier judge. Tell the coordinator — do not use it as is. They can sign it out, or move your sign-in to it with Allow Transfer."],
   ["My tablet died, or I have to use another tablet.", "Tell the coordinator. They press Allow Transfer for your number; within 10 minutes sign in on the other tablet with the same number and invite code. Scores already sent are kept. Scores that were only on the old tablet are not — get it online first if you can."],
   ["Can I put Qritiko on the tablet's home screen?", "Yes — on the school's start page tap 📲 Install app (top right) and follow it (on an iPad: Share ⬆ → Add to Home Screen → Add), then open Qritiko from its icon. On an iPad do it BEFORE you sign in: the icon has its own sign-in, separate from Safari. Already signed in? Keep using what you signed in with, or ask the coordinator."],
+  ["The start page says a newer version of the app is available.", "Tap ⟳ Update now in that box. The app restarts in a few seconds; your sign-in, drafts and scores not sent yet are kept. If it still says so, close the app completely and open it again, or tell the coordinator."],
   ["\"…is already signed in. Ask the admin to approve a device transfer.\"", "Your number is signed in on another tablet (or this one, earlier). Ask the coordinator to press Allow Transfer, then sign in again."],
   ["\"Too many attempts. Try again in N seconds.\"", "5 wrong invite codes lock this tablet for 5 minutes. Wait, then type the code carefully — capitals do not matter. Ask the coordinator if unsure."],
   ["I left the scoring screen before submitting.", "Nothing is lost. The project shows ✎ Draft — not submitted; open it and your answers come back (Discard draft starts over)."],
@@ -1320,6 +1323,57 @@ const SESSION_ID = Math.random().toString(36).slice(2, 8).toUpperCase();
 function isStandaloneApp() {
   try { return !!(window.matchMedia?.("(display-mode: standalone)").matches || navigator.standalone === true); }
   catch { return false; }
+}
+// ── "Is this app up to date?" (school landing page) — 2026-12-09 ──
+// /version.json (written by vite.config.js at every build, never precached) names the NEWEST build;
+// APP_BUILD is the one this page runs. An installed app on a tablet from last year keeps a cached copy
+// and updates itself in the background (vite-plugin-pwa autoUpdate) — this line lets the organiser SEE
+// that it did, and offers "Update now" when it has not. Read-only: it never touches any data.
+//   status: idle | checking | current | outdated | unknown (offline / no answer) | updating
+const UPDATE_TRIED_KEY = "sf_update_tried";   // sessionStorage: "Update now" was pressed in this app session
+let verState = { status: "idle", latest: "" };
+const verSubs = new Set();
+function verSet(patch) { verState = { ...verState, ...patch }; verSubs.forEach((fn) => fn()); }
+function verSubscribe(fn) { verSubs.add(fn); return () => { verSubs.delete(fn); }; }
+function verSnapshot() { return verState; }
+function checkAppVersion(force) {
+  if (verState.status === "checking" || verState.status === "updating") return;
+  if (!force && verState.status !== "idle") return;   // once per page load unless "Check again"
+  verSet({ status: "checking" });
+  fetch(`/version.json?t=${Date.now()}`, { cache: "no-store" })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((v) => {
+      const latest = typeof v?.build === "string" ? v.build.slice(0, 80) : "";
+      verSet(latest ? { status: latest === APP_BUILD ? "current" : "outdated", latest } : { status: "unknown", latest: "" });
+    })
+    .catch(() => verSet({ status: "unknown", latest: "" }));
+}
+// Read once at load: "Update now" was pressed before this restart (then a still-old version gets the
+// "close the app completely" advice). At module level so nothing reads storage during render.
+const UPDATE_TRIED_AT_LOAD = (() => {
+  try { return typeof window !== "undefined" && window.sessionStorage.getItem(UPDATE_TRIED_KEY) === "1"; } catch { return false; }
+})();
+// "Update now": ask the service worker for the new version, then restart the page on it. The new
+// worker takes over by itself (autoUpdate = skipWaiting), which restarts the page; the timer is the
+// fallback when nothing new arrives. Only from a tap on the landing page — nothing is being typed there,
+// and drafts / unsent scores live in localStorage, which a restart keeps.
+function updateAppNow() {
+  if (verState.status === "updating") return;
+  verSet({ status: "updating" });
+  try { window.sessionStorage.setItem(UPDATE_TRIED_KEY, "1"); } catch { /* best effort */ }
+  let restarted = false;
+  const restart = () => { if (!restarted) { restarted = true; window.location.reload(); } };
+  const sw = typeof navigator !== "undefined" ? navigator.serviceWorker : null;
+  if (!sw) { restart(); return; }
+  sw.addEventListener("controllerchange", restart);
+  setTimeout(restart, 15000);
+  sw.getRegistration()
+    .then((reg) => (reg ? reg.update().then(() => reg) : null))
+    .then((reg) => {
+      if (reg?.waiting) reg.waiting.postMessage({ type: "SKIP_WAITING" });   // a worker parked by an older setup
+      if (!reg || (!reg.installing && !reg.waiting)) restart();              // nothing new on its way: restart now
+    })
+    .catch(restart);
 }
 // IT-log entries a device could not write (offline, or the request failed). Kept on the device
 // and sent with their original time once it is back online — before this, everything a judge's
@@ -2350,6 +2404,15 @@ const CSS = `
   .help-link{display:inline-flex;align-items:center;gap:.35rem;background:none;border:1.5px solid var(--bd);border-radius:999px;
     padding:.45rem .9rem;min-height:40px;color:var(--navy);font-family:var(--ff-b);font-size:.88rem;font-weight:600;cursor:pointer;}
   .help-link:hover{background:var(--s2);}
+  /* "Is this app up to date?" — under the landing page's cards (2026-12-09). Quiet when up to date. */
+  .app-version{margin:1.1rem auto 0;max-width:560px;text-align:center;font-size:.8rem;line-height:1.5;color:var(--dim);overflow-wrap:anywhere;}
+  .app-version code{font-family:var(--ff-m);font-size:.74rem;}
+  .app-version.current{color:var(--green);}
+  .app-version.outdated{background:var(--amber-l);color:#92400e;border:1px solid #fcd34d;border-radius:var(--r);padding:.8rem 1rem;font-size:.88rem;}
+  .app-version.outdated .btn{width:auto;margin-top:.6rem;min-height:44px;padding-left:1.2rem;padding-right:1.2rem;}
+  .app-version-builds{margin-top:.2rem;font-size:.78rem;}
+  .app-version-hint{margin-top:.45rem;font-weight:600;}
+  .app-version-link{background:none;border:0;padding:.2rem .25rem;min-height:32px;color:var(--navy-l);text-decoration:underline;cursor:pointer;font:inherit;}
   /* "📲 Install app" — top right of a school's landing page (2026-12-04). Scrolls with the page. On a
      narrow phone the page starts lower (.has-install) so the button never covers the school's logo. */
   .install-bar{position:absolute;top:.75rem;right:.75rem;top:max(.75rem, env(safe-area-inset-top));right:max(.75rem, env(safe-area-inset-right));z-index:5;
@@ -2842,6 +2905,9 @@ export default function App() {
       addItLog("INFO", "SYSTEM", "APP_INSTALL_PROMPT", `Install app: ${outcome}`, { outcome });
     }).catch(() => { /* the browser refused to show it — the menu's Install still works */ });
   }
+  // "Is this app up to date?" (2026-12-09): checked once per page load when the landing page shows.
+  const appVersion = useSyncExternalStore(verSubscribe, verSnapshot, verSnapshot);
+  useEffect(() => { if (view === "landing") checkAppVersion(false); }, [view]);
 
   // Setup tab (departments + project categories)
   const [deptEdits,    setDeptEdits]    = useState({});  // { [deptId]: { name, code } } — only while editing
@@ -8771,6 +8837,26 @@ export default function App() {
                 <p>{shareTitle || defaultResultsTitle}</p>
               </div>
             </div>
+          )}
+        </div>
+        {/* "Is this app up to date?" (2026-12-09) — below the cards, so it never pushes them down. */}
+        <div className={`app-version ${appVersion.status}`} data-testid="app-version" data-status={appVersion.status} role="status" aria-live="polite">
+          {appVersion.status === "outdated" ? (<>
+            <div><b>⚠ A newer version of the app is available.</b></div>
+            <div className="app-version-builds">This device: <code>{APP_BUILD}</code> · newest: <code>{appVersion.latest}</code></div>
+            {UPDATE_TRIED_AT_LOAD && (
+              <div className="app-version-hint" data-testid="update-hint">Still the old version? Close the app completely (swipe it away), then open it again while connected to the internet.</div>
+            )}
+            <button type="button" className="btn sm" data-testid="update-now" onClick={updateAppNow}>⟳ Update now</button>
+          </>) : appVersion.status === "updating" ? (
+            <>⟳ Updating — the app restarts in a moment…</>
+          ) : appVersion.status === "current" ? (
+            <>✓ App up to date · version <code>{APP_BUILD}</code></>
+          ) : appVersion.status === "unknown" ? (
+            <>Version <code>{APP_BUILD}</code> · could not check for updates (no internet?){" "}
+              <button type="button" className="app-version-link" data-testid="version-recheck" onClick={() => checkAppVersion(true)}>Check again</button></>
+          ) : (
+            <>Checking for updates…</>
           )}
         </div>
         {/* The fair poster goes BELOW the sign-in cards, so it never pushes them off a phone screen. */}

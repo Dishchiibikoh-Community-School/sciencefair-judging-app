@@ -252,6 +252,10 @@ Yes — tap **📲 Install app** at the top right of the school's start page (on
 Add), then open Qritiko from its icon. On an iPad do it **before** you sign in — the icon has its own sign-in,
 separate from Safari. Already signed in? Keep using what you signed in with, or ask the coordinator.
 
+**The start page says a newer version of the app is available.**
+Tap **⟳ Update now** in that box. The app restarts in a few seconds; your sign-in, drafts and scores not sent yet
+are kept. If it still says so, close the app completely and open it again, or tell the coordinator.
+
 **My tablet died, or I have to use another tablet.**
 Tell the coordinator. They press **Allow Transfer** for your number; within 10 minutes sign in on the
 other tablet with the same number and invite code. Scores already sent are kept; scores that were only

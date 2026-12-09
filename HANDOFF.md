@@ -3,6 +3,9 @@
 > For Claude (or Codex) on ANY computer of this project. Read this before pulling, merging or pushing.
 > When the steps below are done, update the "Status" line and the log at the bottom, and commit it.
 
+**Status (2026-12-09, work PC):** app version check on the landing page (rule 89g) — app code only, no SQL, no
+data. `git pull` before starting new work.
+
 **Status (2026-11-30, work PC):** no app code changed. A NEW staging Supabase project exists for tests (fake data
 only; its URL + keys are ONLY in `tests/stress/.env.stress.local` on the work PC — gitignored, never commit them, not
 even its project id). 12-judge test on it passed (verdict GO). Before running ANY SQL by hand in Supabase, read the
@@ -90,4 +93,5 @@ Do these in order. **Never `git push --force`, never `git reset --hard`, never d
 | 2026-11-23 | home PC | setup.e2e fixed (its Category-dropdown locator picked up the code-cards selects — test only); full suite 741/741; pushed to `main` |
 | 2026-11-24 | work PC | Pulled the home PC's no-show work (clean fast-forward). MS/HS item 5 → "Research Background" (id `hs_abstract_bg` kept); rubrics-2627 28/28 + 7 related suites, lint 28/5, build clean; pushed to `main`. Entry sheet 2026-11-24 applied on live by SQL (Desktop file, names) — only #017 needed it, the other 7 were already fixed by hand |
 | 2026-11-30 | work PC | New staging project built (grants + migrations), seeded with `--shape=live12`; new `test12-twelve-judges.mjs` 13/13 on the real DB + burst, network, conflict, accuracy all pass → QA verdict GO. Fake fair removed (0 rows), staging setup SQL deleted, rule 88 added. Live: MS/HS item 5 wording + entry sheets 3–4 applied by SQL (Desktop files, names) |
+| 2026-12-09 | work PC | "Is this app up to date?" line on every school's landing page: /version.json (written at build, never precached) vs the build the page runs → ✓ up to date / ⚠ newer version + ⟳ Update now / could not check. No data, no SQL. New version-check.e2e (20); real service-worker update proven on two scratch builds. Help: installed app "stopped working" steps (cause not reproducible here — see CLAUDE.md Known gaps). After deploy: `curl -s https://qritiko.com/version.json` must name the new build |
 | 2026-12-04 | work PC | 📲 Install app on every school's landing page; school pages link /s/{slug}/manifest.webmanifest (vercel.json rewrite, start_url "./") so the icon opens the school; installed app at "/" → last school once per launch. New install-app.e2e (38); Edge installability verified on the built app. Rule 89. After deploy: curl the school manifest URL (rule 89a) |

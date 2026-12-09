@@ -6,10 +6,30 @@ import { VitePWA } from 'vite-plugin-pwa'
 // Vercel exposes VERCEL_GIT_COMMIT_SHA at build time; a local build says "local".
 const APP_BUILD = `${(process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 7) || 'local'}·${new Date().toISOString().slice(0, 16).replace('T', ' ')}Z`
 
+// /version.json = { build } — the NEWEST build, for the "Is this app up to date?" line on a school's
+// landing page (2026-12-09). The page compares it with the build it is running (__APP_BUILD__): an
+// installed app on an old tablet can still be running a cached older copy. Never precached (the
+// workbox globPatterns have no .json) and fetched with cache: "no-store", so it always comes from the
+// network. The dev server answers the same address so the line works there (and in the browser tests).
+const versionFile = {
+  name: 'qritiko-version-json',
+  configureServer(server) {
+    server.middlewares.use('/version.json', (req, res) => {
+      res.setHeader('Content-Type', 'application/json')
+      res.setHeader('Cache-Control', 'no-store')
+      res.end(JSON.stringify({ build: APP_BUILD }))
+    })
+  },
+  generateBundle() {
+    this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ build: APP_BUILD }) })
+  },
+}
+
 export default defineConfig({
   define: { __APP_BUILD__: JSON.stringify(APP_BUILD) },
   plugins: [
     react(),
+    versionFile,
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'icons.svg'],   // PNGs (icons/, branding/) are precached by globPatterns
