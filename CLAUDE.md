@@ -10,7 +10,9 @@
 > Single source of truth for AI-assisted development. Read it before changing anything.
 > Do not delete it. When code and this file disagree, the code wins — then fix this file.
 >
-> Last reviewed: 2026-12-11 (**the fair ran** — post-fair audit under Live status; the next-year feature the organiser agreed,
+> Last reviewed: 2026-12-11 (**an admin gets back in alone** — **Forgot your password?** on the sign-in page and
+> **Forgot your PIN?** on the Admin PIN card — and the students' confirmation email prints the school's own school
+> year; rule 90, step 1 of "New-school readiness" in the roadmap. Earlier the same day: **the fair ran** — post-fair audit under Live status; the next-year feature the organiser agreed,
 > **judges report a no-show and the admin confirms**, is in the roadmap and NOT built. Before that, 2026-12-09: **"Is this app up to date?"** under the cards on every school's landing page — /version.json vs
 > the build the page runs, with ⟳ Update now — rule 89g; an installed app "stopped working" on new Android tablets is recorded
 > under Known gaps, not reproduced. Before that, 2026-12-04: **📲 Install app** top right of every school's landing page, and school pages link their OWN manifest so the home-screen icon opens that school, not the platform homepage — rule 89, Change History. Before that, 2026-11-22: **no-show projects** — an admin mark that skips the visits nobody made, never a score — rule 87; the live data synced to the organiser's entry sheet (4) and the NEW 12-judge / 16-round schedule imported and verified — see Live status. Before that, 2026-11-19: **Booth code cards** on the Projects tab: one printable card per project, printed from the live list, with a record of what was printed so a changed project is flagged for a reprint — see Change History. Before that, 2026-11-16: **winners per department OR per category, chosen on the Awards tab**; per category has no Best in Category and ranks restart per category — rule 86; stress-tested with 15 judges. Before that, **audit finding F04 fixed**: a judge may no longer validate while their device still holds unsent scores — validating used to strand that score permanently; see Change History and rule 85. The rest of that external audit is deliberately NOT actioned before the fair — see Known gaps. Before that, 2026-11-13: pre-event STRESS TEST against a separate staging project — 10 scenarios, 3,706 writes, 0 errors, verdict GO; see Change History, `tests/stress/REPORT.md` and `tests/stress/SESSION-LOG.md`. No app code changed. Before that, 2026-11-06: judging-schedule template + booth template; the head's FINAL schedule imported on live and verified for all 15 judges — see Change History; 2026-11-05: illustrated guides: the judge's "❓ How to judge" screen, the admin Help tab's step-by-step + judge guide + searchable Q&A, screenshots by `npm run help:shots`, help text corrected against the code — rule 84; before that 2026-11-04: pre-event audit fixes F1–F17, deployed `a88bb98` with migrations 2026-11a/11b run on live — every fix, test and revert hash in [FIXES_2026-11.md](FIXES_2026-11.md); migrations 2026-11a/11b; earlier: 2026-10-21 Phase 3: award groups + the Awards tab; the PreK & SPED form — ribbons, shared places; minimum to place back to 0; Phase 2: the judging schedule — rounds, times, booths, printouts; Phase 1: the 2026-27 forms, drafts, safety concerns; plan to the 2026-12-11 fair — see Live status and Change History).
@@ -41,7 +43,7 @@ and runs its own fair with isolated data, its own rubric and its own admin login
 | Deploy | Push to `main` → auto-deploys. No manual steps |
 | Base schema | [supabase/schema-v2.sql](supabase/schema-v2.sql) (**base only**) + every migration below, in order |
 | Tests | `npm test` — mocked scan API + mocked registration email + real-Postgres (PGlite) migration/RLS/Storage-policy suite (311 checks). Run after any `supabase/*.sql` or `api/` change |
-| Browser tests | `npm run test:e2e` — real app in Edge with Supabase + scan API faked (`scripts/e2e/mock.mjs`): school sign-up, admin, scanner, judge, Setup tab, public registration, phone/tablet widths, multi-judge judging (`judging.e2e.mjs`), the 2026-27 forms + drafts + safety (`rubrics-2627.e2e.mjs`), the judging schedule (`schedule.e2e.mjs`), the PreK & SPED form (`prek-sped.e2e.mjs`), awards (`awards.e2e.mjs`). Start the dev server first (see the file header). 2026-11 added save-robust, offline-start, realtime-reconnect (a fake realtime server via `page.routeWebSocket`), awards-integrity, finalize-gates, signin-guard, share-links, admin-actions, judge-ux, judge-identity; 2026-11-05 help-guide (the illustrated guides); 2026-11-06 schedule-template; 2026-11-16 validate-queued, awards-category; 2026-11-19 code-cards (20). 2026-11-19 code-cards; 2026-11-22 no-show; 2026-12-04 install-app; 2026-12-09 version-check (20). **800 checks across 42 files, 0 failures** (2026-12-09, every file run; the 41 older files give the same per-file counts as on 2026-12-04. Before that: 780 across 41 files, 2026-12-04, every file run; the 40 older files give identical per-file counts on the code before and after the install-app change — 742 = the 741 of 2026-11-23 + rubrics-2627's 2026-11-24 check. ⚠️ validate-queued prints "All checks passed — N passed", not "N passed, M failed": count it when summing). `npm run help:shots` (same dev server) re-takes the guide screenshots — not a test |
+| Browser tests | `npm run test:e2e` — real app in Edge with Supabase + scan API faked (`scripts/e2e/mock.mjs`): school sign-up, admin, scanner, judge, Setup tab, public registration, phone/tablet widths, multi-judge judging (`judging.e2e.mjs`), the 2026-27 forms + drafts + safety (`rubrics-2627.e2e.mjs`), the judging schedule (`schedule.e2e.mjs`), the PreK & SPED form (`prek-sped.e2e.mjs`), awards (`awards.e2e.mjs`). Start the dev server first (see the file header). 2026-11 added save-robust, offline-start, realtime-reconnect (a fake realtime server via `page.routeWebSocket`), awards-integrity, finalize-gates, signin-guard, share-links, admin-actions, judge-ux, judge-identity; 2026-11-05 help-guide (the illustrated guides); 2026-11-06 schedule-template; 2026-11-16 validate-queued, awards-category; 2026-11-19 code-cards (20). 2026-11-19 code-cards; 2026-11-22 no-show; 2026-12-04 install-app; 2026-12-09 version-check (20); 2026-12-11 account-recovery (29). **829 checks across 43 files, 828 passed** (2026-12-11, every file run; the 1 failure is the pre-existing export race under Known gaps — it passed 4/4 alone). Before that: **800 checks across 42 files, 0 failures** (2026-12-09, every file run; the 41 older files give the same per-file counts as on 2026-12-04. Before that: 780 across 41 files, 2026-12-04, every file run; the 40 older files give identical per-file counts on the code before and after the install-app change — 742 = the 741 of 2026-11-23 + rubrics-2627's 2026-11-24 check. ⚠️ validate-queued prints "All checks passed — N passed", not "N passed, M failed": count it when summing). `npm run help:shots` (same dev server) re-takes the guide screenshots — not a test |
 | Server env vars | `GEMINI_API_KEY` (paid key), optional `GEMINI_MODEL`, `RESEND_API_KEY`, `EMAIL_FROM` — Vercel only, never `VITE_` |
 | Staging (tests only) | A **separate** Supabase project holding only FAKE data, used by `tests/stress/` (rule 88). Its URL + keys live ONLY in `tests/stress/.env.stress.local` (gitignored) — never in Vercel, never in `.env`, never in a tracked file (not even its project id: the repo is public). Rebuilt 2026-11-30; kept until after the fair; empty between test runs |
 
@@ -177,6 +179,15 @@ files, no Tailwind, no CSS modules.
 - The admin PIN and invite code are **never** loaded into `currentSchool`. Use
   `verifyAdminPin(pin)` / `changeAdminPin()` and `loadInviteCode()` (`school_invite_code` RPC).
 - `handleAdminLogout()` → `supabase.auth.signOut()`.
+- **Forgot your password? (2026-12-11, rule 90)** — the box under Access Dashboard → `sendPasswordReset()` →
+  `supabase.auth.resetPasswordForEmail(email, { redirectTo: origin + /s/{slug} })`. The email's link opens
+  `/s/{slug}#access_token=…&type=recovery`: `URL_AUTH` (module level) reads it BEFORE supabase-js clears it and opens
+  `admin-login` on the **Choose a new password** card (`pwRecovery`); the `PASSWORD_RECOVERY` event is the backup.
+  `saveNewPassword()` → `supabase.auth.updateUser({ password })` → the dashboard. An expired / used link
+  (`#error_code=otp_expired`) is read and removed by `URL_AUTH` and explained on the sign-in screen.
+- **Forgot your PIN? (2026-12-11, rule 90)** — Admin PIN card → `resetPinWithPassword()`: the ACCOUNT password stands
+  in for the current PIN — checked by `checkAccountPassword()` (supabaseClient.js: Auth REST, then `logout?scope=local`;
+  never `signInWithPassword` in this tab) — then the same `set_school_pin` RPC. 5 wrong passwords → 30 s pause.
 
 ### Judge sign-in flow
 1. **Default — one judge list for the whole school.** Each judge NUMBER is ticked into the
@@ -204,7 +215,7 @@ files, no Tailwind, no CSS modules.
 | `judge-register` | Judge sign-in (department + alias + invite code) |
 | `judge-home` | Judge's project list, progress, validation, deliberation notes. **With a judging schedule** (2026-10p): the morning in round order (R#, time, code, booth; breaks; "free") and a NEXT card |
 | `judge-scoring` | Scoring form for one project |
-| `admin-login` | Admin email + password |
+| `admin-login` | Admin email + password; the **Forgot your password?** box; the **Choose a new password** card when opened from a reset email (2026-12-11, rule 90) |
 | `admin-home` | Admin dashboard (tabbed) |
 | `public-results` | Public results — via valid `?token=`, the landing card, or admin preview |
 | `public-register` | Student self-registration — via `?register=<token>` (initial view only) |
@@ -854,6 +865,10 @@ verState, verSubscribe, verSnapshot, checkAppVersion(force), updateAppNow(), UPD
 // Admin / security
 verifyAdminPin(pin)          // verify_school_pin RPC → boolean
 changeAdminPin()             // set_school_pin RPC
+resetPinWithPassword()       // "Forgot your PIN?": checkAccountPassword() then set_school_pin (2026-12-11, rule 90)
+sendPasswordReset(), saveNewPassword()   // "Forgot your password?" + the reset link's new-password card (rule 90)
+URL_AUTH, pinRuleProblem(next, confirm), newPasswordProblem(pw, again), pinPwWait() / pinPwWrong() / pinPwRight()   // module
+checkAccountPassword(email, pw)   // supabaseClient.js → "ok" | "wrong" | "limited" | "error"; revokes its own session (scope=local)
 loadInviteCode(sid)          // school_invite_code RPC → inviteCode state
 allowJudgeTransfer(alias) / confirmTransfer()   // PIN modal, one-time ~10 min allowance
 executeReset()               // PIN-gated; see rule 15
@@ -1199,6 +1214,24 @@ generateRegNum(div, cat, projNum)   // "{DivCode}-{CatCode}-{NNN}"
     with a `build` string may say "outdated" — an error, offline, HTML or `{}` is "could not check", never "newer version".
     "⟳ Update now" restarts the page only from a tap on `landing`; it never runs by itself (autoUpdate already does that).
 
+**Account recovery (2026-12-11)**
+90. **An admin gets back in without the platform owner — and recovery must never weaken sign-in.**
+    (a) **Never re-check a password with `supabase.auth.signInWithPassword()` in a signed-in tab** (it REPLACES that
+    tab's session) **nor with a second supabase-js client** (it warns, and its `signOut()` defaults to `scope: "global"`
+    — every session of the account). Use `checkAccountPassword()` (Auth REST + `logout?scope=local`).
+    (b) The reset link returns to the school's own page (`redirectTo` = `origin/s/{slug}`). Supabase → Authentication →
+    URL Configuration → Redirect URLs must keep `https://qritiko.com/**`, or the link lands on the Site URL instead.
+    (c) Read the recovery link at module load (`URL_AUTH`): supabase-js announces `PASSWORD_RECOVERY` from a timer that
+    can fire before App subscribes — the admin would then land signed in with a password they do not know. The event
+    is the backup, and it also switches to `admin-login`.
+    (d) The answer never says whether an address has an account; IT / activity logs never hold an email address, a
+    password or a PIN.
+    (e) **Delivery is Supabase Auth's email sender, not ours.** The built-in sender is for testing — a few emails an
+    hour, and on current plans it may deliver only to the project team's own addresses. Configure custom SMTP (e.g.
+    Resend) before any other school depends on sign-up or reset emails, and send yourself a test after any change.
+    (f) "Forgot your PIN?" needs the ACCOUNT password (`set_school_pin` itself never asks for the old PIN); both paths
+    use `pinRuleProblem()`, so the PIN rule cannot drift between them.
+
 **Illustrated guides (2026-11-05)**
 84. **The guide pictures are real screenshots, made by `npm run help:shots`** (`scripts/e2e/help-shots.mjs`: the app on
     the mocked backend, a made-up "Sample School", no real names) into `public/help/*.webp`. Change a screen that a
@@ -1277,6 +1310,38 @@ Migrations table above, and say in the commit whether it is coupled to the app b
 ## 🐛 Change History (condensed)
 
 Full detail is in the git log for each commit.
+
+**2026-12-11 — An admin gets back in alone: Forgot your password? / Forgot your PIN?; the student email's school year**
+(no migration; rule 90). Step 1 of "New-school readiness" (roadmap), asked by the organiser after the fair: an admin who
+forgot the password or the Admin PIN needed the platform owner, and the students' confirmation email printed
+"SY 2025-2026" for every school.
+- **Forgot your password?** under Access Dashboard → Supabase emails a link back to the school's own page → **Choose a
+  new password** (≥ 8 characters, like sign-up) → the dashboard. An expired / used link is explained on the sign-in page
+  instead of being ignored; a double tap or Enter cannot ask twice (Supabase refuses the 2nd as "too many"). The answer
+  is the same for any address (no account fishing). IT log ADMIN_PASSWORD_RESET_REQUESTED / _FAILED,
+  ADMIN_PASSWORD_CHANGED / ADMIN_PASSWORD_CHANGE_FAILED (status / code only); activity log line on success.
+- **Forgot your PIN?** on the Admin PIN card → the ACCOUNT password instead of the current PIN → a new PIN (same rule,
+  now `pinRuleProblem()`) → `set_school_pin` (admin-only on the server; no SQL change). The password is checked without
+  touching the tab's session; 5 wrong → 30 s pause. IT log PIN_RESET / PIN_RESET_REFUSED; activity log line.
+- **The registration confirmation email** reads `app_settings.school_year` together with the school's name and logo
+  (cleaned and validated like the app; anything odd → the calendar, a new year starting in August), header and footer.
+- Rule 37 caught a regression: the pause first called `Date.now()` inside App → purity 28 → 32 (no bailout, 4 NEW
+  findings). Moved to module level (`pinPwGuard`) → 28/5 with a finding list identical to the previous commit.
+Help: two Troubleshooting Q&As (forgot password / forgot PIN); the school-year answer names the email; `ADMIN_HELP_UPDATED`
+→ 2026-12-11; AdminInstructions (Admin Access, Admin PIN, School year — its "email still says SY 2025-2026" line removed).
+No guide screenshot shows these screens; judges are unaffected.
+Tests: new `scripts/e2e/account-recovery.e2e.mjs` (29); `scripts/registration-email.test.mjs` 9 → 14. The mock gained
+`/auth/v1/recover`, `PUT /auth/v1/user`, `store.adminPassword`, token / logout call logs and a real `set_school_pin`.
+**Mutation-tested: 9 of 9 caught** — recovery link treated as a plain sign-in, link to the bare origin, no in-flight
+guard (caught only after the test also presses Enter: a disabled button swallows a double-click's 2nd click), no
+password check, a global logout, an expired link ignored, re-signing in this tab, no minimum length, no pause — plus a
+robustness run (address detection off → the PASSWORD_RECOVERY event alone still shows the card, 29/29). Email: 3 of 3.
+`npm test` 311/311 + email 14/14 + scan; full browser suite **829 checks across 43 files: 828 passed** (every older
+file's count unchanged). The 1 failure — import.e2e "names go to the private table" — is a REAL pre-existing race,
+not this change (see Known gaps: Download Projects CSV right after signing in); it passed 4 of 4 runs on its own.
+Lint 28/5, build clean.
+⚠️ **Not verifiable here:** that Supabase actually DELIVERS the reset email (SMTP settings — rule 90e) and the live
+Redirect URLs. Send one real reset to a non-team address after deploying.
 
 **2026-12-09 — "Is this app up to date?" on every school's landing page** (no migration, no data; rule 89g).
 Asked by the organiser after a real-tablet test: last year's tablet still had its icon and showed the new layout — "can the
@@ -2541,6 +2606,28 @@ than quality does. Balance on **projects per judge, not headcount** (6-8 has a t
 projects), and guarantee coverage — pure random can leave a department with zero judges, which is
 discovered on event day. Keep manual number entry for device-transfer recovery.
 
+### New-school readiness (goal set 2026-12-11)
+
+**The organiser's goal after the fair: "make sure any school who uses this platform will not have any hard time."**
+Only Dishchii'bikoh (and a test school) use it; that fair worked partly because the organiser and Claude fixed things by
+hand (SQL, imports). A new school has nobody. Found by a read-only check of the code the same day, worst first:
+1. **Stops a school cold (only the platform owner can fix it today):** ~~forgotten password~~ and ~~forgotten Admin
+   PIN~~ (done 2026-12-11, rule 90); the free Supabase plan pauses after ~7 idle days and takes EVERY school down
+   (AdminInstructions tells admins to "wake it in the dashboard", which only the owner can open) — the organiser's
+   decision (paid plan, which also brings daily backups); sign-up / reset email delivery (rule 90e); **no contact or
+   support link anywhere — waiting for the organiser to choose the address** (never use their personal one unasked).
+2. **Needed SQL at Dishchii'bikoh:** an import that UPDATES existing projects (it only creates — SQL was used three
+   times for corrected entry sheets); renaming a category does not update its projects (Known gaps); no way to start
+   next year (Reset keeps projects; removing them is one by one); no-show reports (below).
+3. **Wrong or confusing:** ~~the student email's year~~ (done 2026-12-11); the email endpoint is still open to abuse
+   (Future work item 2); student registration creates projects with no department; one admin login per school; no UI
+   to change the invite code.
+4. **Before a district approves it:** no privacy policy / terms, no way for a school to delete its data.
+5. **Devices:** the installed app "stopped working" on new Android tablets; real iPad Safari untested; ~7 s first load
+   on weak Wi-Fi.
+Plan agreed: small fixes first (step 1 done except the contact link), then group 2 one feature at a time, the owner's
+decisions (Supabase plan, support address, privacy page), then a stranger's walk-through on the staging project.
+
 ### Next fair — judges report a no-show, the admin confirms (agreed 2026-12-11, NOT built yet)
 
 **Asked by the organiser after the 2026-12-11 fair:** "put a No show option on the judges tab, then the admin can confirm" —
@@ -2589,9 +2676,8 @@ school controls; or a nightly export job. Whatever is chosen must keep
 
 ### Future work — registration email API (parked 2026-10-06 by the organiser; do it when asked)
 `api/send-registration-email.js` — the organiser said "not needed for now". When asked what is next for it:
-1. **School year:** it still prints "SY 2025-2026" (header + footer). Look up `app_settings.school_year`
-   server-side in `loadSchoolBranding()` (fallback = the same calendar rule as `schoolYearFor()`), never
-   from the request body.
+1. ~~**School year:** it still prints "SY 2025-2026"~~ — **done 2026-12-11**: `loadSchoolBranding()` reads
+   `app_settings.school_year` server-side (fallback = the calendar rule), header + footer.
 2. **Unauthenticated:** anyone can POST it and send an email with arbitrary text to any address — now with a
    real school's name/logo. Gate it: have `submit_registration()` return a one-time email token (or check
    the `reg_number` exists for that school and was created in the last few minutes) and verify it here.
@@ -2613,6 +2699,15 @@ text — keep rule 56.
 
 ### Known gaps (not yet fixed)
 
+- **Download Projects CSV in the first moments after signing in can leave out every name** (found 2026-12-11, when
+  import.e2e failed once in a full run). The export reads the on-screen list; adviser + student names (`project_private`,
+  admin-only) arrive in a SECOND load after an admin signs in (`onAuthChanged` → `loadProjects`). A download inside that
+  window — longer on weak Wi-Fi — gives a CSV with no names and no warning, and the event-day backup plan relies on that
+  file. Not fixed yet (outside step 1). Fix: hold the export ("names still loading…") until the admin load has finished,
+  and make import.e2e wait for the names before it downloads (it clicks Download right after the dashboard appears).
+- **Reset and sign-up emails depend on Supabase's email settings** (rule 90e) — not verifiable from the code. Until custom
+  SMTP is set and tested, "Forgot your password?" may send nothing to a school's address.
+- **No contact / support link** on the site (2026-12-11) — waiting for the organiser to choose the address.
 - **No-shows are hard to spot during judging** (2026-12-11 fair: 7 teams absent, none marked — see Live status). Planned fix:
   roadmap → "Next fair — judges report a no-show, the admin confirms".
 - **"The installed app stopped working" on NEW Android tablets (reported 2026-12-09, NOT reproduced).** The organiser installed

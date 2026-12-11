@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 process.env.VITE_SUPABASE_URL = "https://db.example.co";
 process.env.VITE_SUPABASE_ANON_KEY = "anon-key";
 process.env.RESEND_API_KEY = "re_test";
-const { default: handler, loadSchoolBranding } = await import(new URL("../api/send-registration-email.js", import.meta.url));
+const { default: handler, loadSchoolBranding, schoolYearFor } = await import(new URL("../api/send-registration-email.js", import.meta.url));
 
 const A = "aaaaaaaa-1111-2222-3333-444444444444";        // a school with an uploaded logo
 const B = "bbbbbbbb-1111-2222-3333-444444444444";        // another school
@@ -27,6 +27,11 @@ globalThis.fetch = async (url, opts = {}) => {
     const id = (url.match(/(?:id|school_id)=eq\.([0-9a-f-]+)/) || [])[1];
     if (url.includes("/schools?")) return j(200, db.schools.filter(s => s.id === id));
     if (url.includes("/school_branding?")) return db.brandingMissing ? j(404, { code: "PGRST205" }) : j(200, db.branding.filter(b => b.school_id === id));
+    if (url.includes("/app_settings?")) {
+      assert.ok(url.includes("key=eq.school_year"), "only the school_year setting is read");
+      if (db.settingsDown) throw new TypeError("fetch failed");
+      return j(200, db.settings.filter(r => r.school_id === id && r.key === "school_year").map(r => ({ value: r.value })));
+    }
   }
   throw new Error("unexpected fetch " + url);
 };
@@ -39,6 +44,7 @@ const reg = (over = {}) => ({ studentEmail: "kid@example.com", studentName: "Len
 const reset = () => {
   sent = []; resendStatus = 200; supabaseDown = false;
   db = {
+    settings: [],
     schools: [
       { id: A, name: "Lincoln Middle School", slug: "lincoln" },
       { id: B, name: "Other School", slug: "other" },
@@ -107,7 +113,49 @@ assert.ok(!html.includes("<script>") && !html.includes("<b>x</b>") && !html.incl
 assert.ok(html.includes("&lt;script&gt;") && html.includes("Evil &lt;img"));
 ok("every typed value (and the school name) is HTML-escaped");
 
-assert.deepEqual(await loadSchoolBranding(A, {}), { name: "", logoUrl: "" });
+assert.deepEqual(await loadSchoolBranding(A, {}), { name: "", logoUrl: "", schoolYear: "" });
 ok("without Supabase env vars the lookup is skipped");
+
+// ── School year (2026-12-11): it printed "SY 2025-2026" for every school ──
+const years = (h) => [...h.matchAll(/SY ([^<!\n]+?)\s*(?:<|!)/g)].map(m => m[1].trim());
+reset();
+db.settings.push({ school_id: A, key: "school_year", value: "2027-2028" }, { school_id: B, key: "school_year", value: "1999-2000" });
+html = (await call(reg()), sent[0].html);
+assert.deepEqual(years(html), ["2027-2028", "2027-2028"], "header and footer both carry the school's own year");
+assert.ok(!html.includes("2025-2026") && !html.includes("1999-2000"));
+ok("the email shows the school's own school year (Setup → School year), in the header and the footer");
+
+reset();
+db.settings.push({ school_id: A, key: "school_year", value: "  SY   2026-2027 " });
+html = (await call(reg()), sent[0].html);
+assert.deepEqual(years(html), ["2026-2027", "2026-2027"]);
+ok("a stored \"SY 2026-2027\" is cleaned like the app does (never \"SY SY …\")");
+
+reset();
+const auto = schoolYearFor(new Date());
+html = (await call(reg()), sent[0].html);
+assert.deepEqual(years(html), [auto, auto]);
+assert.equal(schoolYearFor(new Date("2026-07-31T12:00:00Z")), "2025-2026");
+assert.equal(schoolYearFor(new Date("2026-08-01T12:00:00Z")), "2026-2027");
+assert.equal(schoolYearFor(new Date("2027-01-15T12:00:00Z")), "2026-2027");
+ok(`no setting → the calendar (${auto}); a new school year starts in August`);
+
+reset();
+db.settings.push({ school_id: A, key: "school_year", value: "<img src=x onerror=alert(1)>" });
+html = (await call(reg()), sent[0].html);
+assert.ok(!html.includes("<img src=x") && !html.includes("onerror"));
+assert.deepEqual(years(html), [auto, auto]);
+reset();
+db.settings.push({ school_id: A, key: "school_year", value: "x".repeat(40) + " 2026" });
+assert.deepEqual(years((await call(reg()), sent[0].html)), [auto, auto]);
+ok("a setting that is not a sensible school year (markup, too long) falls back to the calendar");
+
+reset();
+db.settingsDown = true;
+r = await call(reg());
+assert.equal(r.status, 200);
+assert.ok(sent[0].html.includes("Lincoln Middle School"));
+assert.deepEqual(years(sent[0].html), [auto, auto]);
+ok("settings unreadable → the calendar year; the email is still sent with the school's name");
 
 console.log(`\nALL ${pass} CHECKS PASSED`);

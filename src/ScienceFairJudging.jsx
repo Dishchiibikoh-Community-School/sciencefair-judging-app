@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useSyncExternalStore } from "react";
-import { supabase } from "./supabaseClient";
+import { supabase, checkAccountPassword } from "./supabaseClient";
 
 function RolePortrait({ einstein = false }) {
   return (
@@ -671,7 +671,7 @@ const DIV_CODES     = { "Elementary": "Elem", "Junior High School": "JHS", "Seni
 // ⚠️ KEEP THIS CURRENT. Any change that affects what admins or judges see or do must update
 // this text, ADMIN_HELP_UPDATED, AdminInstructions.md and JudgeInstructions.md in the SAME
 // commit (CLAUDE.md rule 56). Plain strings only — rendered as text, never as HTML.
-const ADMIN_HELP_UPDATED = "2026-12-09";
+const ADMIN_HELP_UPDATED = "2026-12-11";
 const ADMIN_HELP = [
   { title: "How this system works", icon: "🧭", items: [
     "Your fair lives at qritiko.com/s/your-school. Share only that link — never another address (judges' unsynced scores are tied to the address they used).",
@@ -755,7 +755,7 @@ const ADMIN_HELP = [
     ["How do I change or remove them?", "Replace logo / Replace poster picks a new image (the old one is deleted after the new one is saved). Remove asks first, then takes it off every page. Edit description changes only the poster's description. Removing cannot be undone — you would upload the image again."],
     ["Do I need to make the image small first?", "No. Big photos are shrunk in your browser before upload (logo to 512 px, poster to 1600 px). iPhone HEIC photos can't be used — take a screenshot or export as JPG first. SVG files are not accepted."],
     ["It says 'NOT saved'.", "Nothing changed — your old logo/poster is still showing. Usually the connection dropped or your sign-in expired: sign in again on your school's own address and press Save again. If it says a database update is needed, tell your technical contact (migration 2026-10l)."],
-    ["How do I change the school year?", "Setup → School year → ✏️ Change, type e.g. 2026-2027, Save. It appears on the registration form, the dashboard and the default title of your public results. Leave it empty to follow the calendar — a new school year starts in August. A results link you already created keeps the title it was made with; change the title on the Share tab and generate a new link."],
+    ["How do I change the school year?", "Setup → School year → ✏️ Change, type e.g. 2026-2027, Save. It appears on the registration form, the students' confirmation email, the dashboard and the default title of your public results. Leave it empty to follow the calendar — a new school year starts in August. A results link you already created keeps the title it was made with; change the title on the Share tab and generate a new link."],
     ["Does it change the app icon on judges' tablets?", "No. The browser tab and installed-app icon are the Qritiko mark for every school — one address serves every school, so it can't be one school's logo."],
   ]},
   { title: "The rubric", icon: "📐", faq: [
@@ -888,6 +888,8 @@ const ADMIN_HELP = [
     ["Nothing happens when I press Edit on a project.", "The form opens at the TOP of the Projects tab, above the list, and the page scrolls to it — its heading names the project, e.g. \"Edit Project #046 — Local Cactus BioScaffold\". If the page does not move, reload the page (or close and reopen the installed app) and press Edit again — or simply scroll up: the form is open."],
     ["Where is the judge invite code?", "Overview tab, at the top. Before any judge signs in it is inside the \"Get started\" card; after that the card becomes \"Judge sign-in details\" and still shows the school address and invite code with Copy buttons."],
     ["\"Email not confirmed\" when signing in.", "Click the link in the confirmation email (check spam / junk), then sign in again."],
+    ["I forgot my admin password.", "On the Admin sign-in page press Forgot your password?, type the email you sign in with and press Send reset link. Open that email (it can take a few minutes — check spam / junk) and click its link: it opens your school's page and asks for a new password (at least 8 characters), then opens the dashboard. The link works once; if the page says it has expired or was already used, ask for a new one there. No email? Make sure it is the address you registered the school with."],
+    ["I forgot the Admin PIN.", "Overview → 🔐 Admin PIN → Forgot your PIN? → type the password you sign in with, then a new 4–8 digit PIN twice → Set new PIN. Only someone who knows the account password can do it, and it is written in the activity log. Five wrong passwords in a row pause the box for 30 seconds."],
     ["PIN entry is locked.", "5 wrong PINs lock PIN entry for 5 minutes. Wait, then type it carefully: until the right PIN is entered, each further wrong try locks it for another 5 minutes."],
     ["The lock button says \"Lock failed — retry\".", "The change did not reach the database (often an expired sign-in). Sign out and in, then try again — judges are NOT locked until it succeeds."],
     ["\"Rubric NOT saved\".", "Nothing was changed. Your edits are still on screen — sign in again if needed and press Save Rubric again."],
@@ -1168,6 +1170,7 @@ function escHtml(v) {
 // ── School year ("SY 2026-2027") ──
 // Each school sets its own in Setup (app_settings.school_year — "" or missing = automatic).
 // Automatic follows the calendar: a new school year starts in August.
+// api/send-registration-email.js has a copy of this rule and of the cleaning below — keep them in step.
 function schoolYearFor(d) {
   const y = d.getFullYear();
   return d.getMonth() >= 7 ? `${y}-${y + 1}` : `${y - 1}-${y}`;
@@ -1788,6 +1791,13 @@ const CSS = `
   .back{background:none;border:none;color:var(--dim);cursor:pointer;font-family:var(--ff-b);
     font-size:.95rem;margin-bottom:1.5rem;padding:.55rem .25rem .55rem 0;min-height:44px;display:flex;align-items:center;gap:.3rem;}
   .back:hover{color:var(--text);}
+  .pw-forgot{display:block;margin:.35rem auto 0;min-height:44px;padding:.5rem .25rem;background:none;border:none;
+    color:var(--navy-l);font-family:var(--ff-b);font-size:.88rem;text-decoration:underline;cursor:pointer;}
+  .pw-forgot:hover{color:var(--navy);}
+  .pw-forgot:disabled{opacity:.5;cursor:default;}
+  .pw-reset{border-top:1px solid var(--bd);margin-top:.5rem;padding-top:.9rem;}
+  .pw-note{font-size:.82rem;color:var(--dim);line-height:1.45;margin:.45rem 0 .2rem;}
+  .pw-ok{color:var(--green);font-size:.88rem;line-height:1.45;margin-top:.5rem;}
   .card{background:var(--bg);border:1px solid var(--bd);border-radius:var(--r);padding:1.5rem;
     margin-bottom:.85rem;box-shadow:var(--shadow);}
   .lbl{font-size:.8rem;font-family:var(--ff-m);letter-spacing:.08em;color:var(--dim);text-transform:uppercase;margin-bottom:.5rem;}
@@ -2712,6 +2722,57 @@ const urlProjListToken = typeof window !== "undefined"
   ? new URLSearchParams(window.location.search).get("projects")
   : null;
 
+// ── Admin password reset (2026-12-11) ──
+// Supabase's reset email opens /s/{slug}#access_token=…&type=recovery (implicit flow — the
+// supabase-js default). supabase-js turns that into a session and announces PASSWORD_RECOVERY, but
+// it may announce it before App has subscribed, so the address is read HERE, at module load: the
+// client clears it only after a network round trip, so it is always still there now.
+// An expired or used link comes back as #error=…&error_code=otp_expired: supabase-js leaves that
+// in the address and signs nobody in, so it is read here and removed, and the sign-in screen says
+// what happened instead of the page silently ignoring the link.
+const URL_AUTH = (() => {
+  if (typeof window === "undefined") return { recovery: false, error: "" };
+  const h = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+  const q = new URLSearchParams(window.location.search);
+  const error = h.get("error_code") || h.get("error") || q.get("error_code") || "";
+  if (error) {
+    ["error", "error_code", "error_description"].forEach(k => q.delete(k));
+    const rest = q.toString();
+    try { window.history.replaceState(window.history.state, "", window.location.pathname + (rest ? `?${rest}` : "")); }
+    catch { /* an old browser keeps the address — harmless */ }
+  }
+  return { recovery: !error && h.get("type") === "recovery" && !!h.get("access_token"), error };
+})();
+
+// The Admin PIN rule — the same as sign-up and create_school(): 4–8 digits, nothing trivially
+// guessable. "" when fine, else the sentence to show. Change PIN and "Forgot your PIN?" share it.
+function pinRuleProblem(next, confirm) {
+  if (!/^\d{4,8}$/.test(next)) return "New PIN must be 4–8 digits.";
+  if (/^(\d)\1+$/.test(next) || ["1234","12345","123456","1234567","12345678"].includes(next)) {
+    return "Choose a less predictable PIN (not 0000, 1111, 1234, ...).";
+  }
+  if (next !== confirm) return "New PIN and confirmation do not match.";
+  return "";
+}
+// "Forgot your PIN?" wrong-password pause: 5 wrong passwords in a row → 30 s. Kept at module level
+// so no Date.now() runs inside App (rule 37); Supabase also rate-limits sign-ins on its side.
+const pinPwGuard = { n: 0, until: 0 };
+function pinPwWait() { const ms = pinPwGuard.until - Date.now(); return ms > 0 ? Math.ceil(ms / 1000) : 0; }
+function pinPwWrong() {
+  const attempt = pinPwGuard.n + 1, paused = attempt >= 5;
+  pinPwGuard.n = paused ? 0 : attempt;
+  pinPwGuard.until = paused ? Date.now() + 30000 : 0;
+  return { attempt, paused };
+}
+function pinPwRight() { pinPwGuard.n = 0; pinPwGuard.until = 0; }
+// A new account password — the same minimum as sign-up (8); Supabase Auth stops at 72 characters.
+function newPasswordProblem(pw, again) {
+  if (pw.length < 8) return "Password must be at least 8 characters.";
+  if (pw.length > 72) return "Password must be at most 72 characters.";
+  if (pw !== again) return "Passwords do not match.";
+  return "";
+}
+
 // ─────────────────────────────────────────────
 // APP
 // ─────────────────────────────────────────────
@@ -2755,6 +2816,7 @@ export default function App() {
     urlRegToken      ? "public-register"  :
     urlProjListToken ? "public-projects"  :
     urlShareToken    ? "public-results"   :
+    (URL_AUTH.recovery || URL_AUTH.error) ? "admin-login" :   // a password-reset email link (2026-12-11)
     urlSchoolSlug    ? "landing"          : "school-select"
   );
   const [departments, setDepartments] = useState(DEFAULT_DEPARTMENTS);
@@ -2884,6 +2946,16 @@ export default function App() {
   const [adminErr,          setAdminErr]          = useState("");
   const [adminLoginAttempts, setAdminLoginAttempts] = useState(0);
   const [adminLockoutUntil,  setAdminLockoutUntil]  = useState(null);
+  // Admin password reset (2026-12-11) — see URL_AUTH. pwReset = the "Forgot your password?" box on
+  // the sign-in screen; pwRecovery = this tab was opened from the reset email (a recovery session),
+  // so it asks for the new password before anything else.
+  const [pwReset,    setPwReset]    = useState(() => ({ open: !!URL_AUTH.error, email: "", busy: false,
+    msg: URL_AUTH.error ? { ok: false, text: "That email link has expired or was already used. If you were resetting your password, ask for a new link below." } : null }));
+  const [pwRecovery, setPwRecovery] = useState(URL_AUTH.recovery);
+  const [pwNew,      setPwNew]      = useState({ pw: "", again: "", busy: false, msg: null });
+  const [authReady,  setAuthReady]  = useState(false);   // the first auth event arrived: `session` is known
+  const pwResetSendingRef = useRef(false);
+  const pwNewSavingRef    = useRef(false);
   const [deptMaxDrafts, setDeptMaxDrafts] = useState({});  // { [deptId]: string }
   const [adminTab,   setAdminTab]    = useState("overview");
   // Help (2026-11): the judge's "How to judge" screen, and the admin Help tab's view + FAQ search.
@@ -2933,6 +3005,9 @@ export default function App() {
   const [pinForm,      setPinForm]      = useState({ current:"", next:"", confirm:"" });
   const [pinFormMsg,   setPinFormMsg]   = useState(null); // { ok:boolean, text:string }
   const [pinSaving,    setPinSaving]    = useState(false);
+  // "Forgot your PIN?" (2026-12-11): the account password stands in for the current PIN.
+  const [pinReset,     setPinReset]     = useState(false);
+  const [pinPw,        setPinPw]        = useState("");
   const [shareTokenValid,   setShareTokenValid]   = useState(false);
   const [shareErr,          setShareErr]          = useState("");   // a share-link change that did NOT save (F10)
   const [adminMsg,          setAdminMsg]          = useState(null); // { ok, text } — an admin action's outcome, top of every tab (F11)
@@ -3311,11 +3386,8 @@ export default function App() {
     setPinFormMsg(null);
     const { current, next, confirm } = pinForm;
     // Same rule as sign-up / create_school(): 4-8 digits, nothing trivially guessable.
-    if (!/^\d{4,8}$/.test(next)) { setPinFormMsg({ ok:false, text:"New PIN must be 4–8 digits." }); return; }
-    if (/^(\d)\1+$/.test(next) || ["1234","12345","123456","1234567","12345678"].includes(next)) {
-      setPinFormMsg({ ok:false, text:"Choose a less predictable PIN (not 0000, 1111, 1234, ...)." }); return;
-    }
-    if (next !== confirm)     { setPinFormMsg({ ok:false, text:"New PIN and confirmation do not match." }); return; }
+    const problem = pinRuleProblem(next, confirm);
+    if (problem) { setPinFormMsg({ ok:false, text: problem }); return; }
     setPinSaving(true);
     const check = await verifyAdminPin(current);
     if (!check.valid) {
@@ -3337,6 +3409,57 @@ export default function App() {
     setPinFormMsg({ ok:true, text:"Admin PIN updated." });
     addLog("Admin changed the admin PIN");
     addItLog("WARN","ADMIN","PIN_CHANGED","Admin PIN was changed",{ timestamp: fmtISO(Date.now()) });
+  }
+
+  // "Forgot your PIN?" (2026-12-11): the ACCOUNT password stands in for the current PIN, so only
+  // someone who could sign in anyway can replace it. checkAccountPassword() asks Supabase without
+  // touching this tab's session; set_school_pin() is admin-only on the server, as for Change PIN.
+  // 5 wrong passwords pause the box for 30 s (Supabase also rate-limits on its side).
+  async function resetPinWithPassword() {
+    setPinFormMsg(null);
+    const problem = pinRuleProblem(pinForm.next, pinForm.confirm);
+    if (problem) { setPinFormMsg({ ok:false, text: problem }); return; }
+    const wait = pinPwWait();
+    if (wait) { setPinFormMsg({ ok:false, text:`Too many wrong passwords. Try again in ${wait} s.` }); return; }
+    const email = session?.user?.email;
+    if (!email || !currentSchool?.id) {
+      setPinFormMsg({ ok:false, text:"Your sign-in could not be read. Sign out and in again, then try once more." });
+      return;
+    }
+    setPinSaving(true);
+    const check = await checkAccountPassword(email, pinPw);
+    if (check !== "ok") {
+      setPinSaving(false);
+      if (check === "wrong") {
+        const { attempt, paused } = pinPwWrong();
+        addItLog("WARN","ADMIN","PIN_RESET_REFUSED","Forgot your PIN: the account password was wrong",{ attempt });
+        setPinFormMsg({ ok:false, text: paused
+          ? "That is not this account's password. Too many wrong tries — wait 30 seconds. The PIN was NOT changed."
+          : "That is not this account's password. The PIN was NOT changed." });
+        return;
+      }
+      setPinFormMsg({ ok:false, text: check === "limited"
+        ? "Too many tries — wait a few minutes, then try again. The PIN was NOT changed."
+        : "The password could not be checked (no internet?). The PIN was NOT changed." });
+      return;
+    }
+    pinPwRight();
+    const { error } = await supabase.rpc("set_school_pin", {
+      p_school_id: currentSchool.id,
+      p_new_pin: pinForm.next,
+    });
+    setPinSaving(false);
+    if (error) {
+      setPinFormMsg({ ok:false, text:`The PIN was NOT changed: ${error.message || "it could not be saved"}` });
+      addItLog("ERROR","ADMIN","PIN_CHANGE_FAILED","set_school_pin failed",{ error: error.message, via: "forgot_pin" });
+      return;
+    }
+    setPinForm({ current:"", next:"", confirm:"" });
+    setPinPw("");
+    setPinReset(false);
+    setPinFormMsg({ ok:true, text:"New Admin PIN saved. Use it from now on." });
+    addLog("Admin replaced a forgotten Admin PIN (confirmed with the account password)");
+    addItLog("WARN","ADMIN","PIN_RESET","Admin PIN replaced with the account password (Forgot your PIN?)",{ via: "password" });
   }
 
   // The admin PIN is a bcrypt hash in the database and is never sent to the
@@ -3772,6 +3895,9 @@ export default function App() {
     // the tab stalled). The work is deferred with setTimeout, as Supabase recommends.
     const { data: { subscription: authSub } } = supabase.auth.onAuthStateChange((event, sess) => {
       setSession(sess);
+      setAuthReady(true);
+      // Backs up URL_AUTH.recovery (read at module load): the reset link opened this tab.
+      if (event === "PASSWORD_RECOVERY") { setPwRecovery(true); setView("admin-login"); }
       setTimeout(() => { onAuthChanged(sess); }, 0);
     });
     async function onAuthChanged(sess) {
@@ -7418,6 +7544,60 @@ export default function App() {
     addItLog("INFO","AUTH","ADMIN_LOGOUT","Admin signed out",{});
   }
 
+  // "Forgot your password?" (2026-12-11): Supabase emails a one-time link back to THIS school's
+  // page (the address must be in Supabase → Authentication → URL Configuration → Redirect URLs).
+  // The answer never says whether the address has an account, and the log never holds the address.
+  async function sendPasswordReset() {
+    const email = pwReset.email.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setPwReset(r => ({ ...r, msg: { ok: false, text: "Type the email address you sign in with." } }));
+      return;
+    }
+    if (pwResetSendingRef.current) return;   // a double tap would ask twice, and Supabase refuses the 2nd as "too many"
+    pwResetSendingRef.current = true;
+    setPwReset(r => ({ ...r, busy: true, msg: null }));
+    const redirectTo = `${window.location.origin}${currentSchool?.slug ? `/s/${currentSchool.slug}` : "/"}`;
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
+    pwResetSendingRef.current = false;
+    if (error) {
+      const limited = error.status === 429 || /rate limit|security purposes/i.test(error.message || "");
+      setPwReset(r => ({ ...r, busy: false, msg: { ok: false, text: limited
+        ? "Too many reset emails were asked for. Wait a few minutes, then try again."
+        : `The email could not be sent (${error.message || "unknown error"}). Check the internet and try again.` } }));
+      addItLog("WARN","AUTH","ADMIN_PASSWORD_RESET_FAILED","A password-reset email could not be requested",
+        { status: error.status || null, code: error.code || null });
+      return;
+    }
+    setPwReset(r => ({ ...r, busy: false, msg: { ok: true, text: `If ${email} belongs to an admin account, an email with a reset link is on its way. It can take a few minutes — check the spam / junk folder too. The link works once.` } }));
+    addItLog("INFO","AUTH","ADMIN_PASSWORD_RESET_REQUESTED","An admin asked for a password-reset email",{});
+  }
+
+  // The reset link signed this tab in with a recovery session: save the new password, then open
+  // the dashboard exactly as a normal sign-in does.
+  async function saveNewPassword() {
+    const problem = newPasswordProblem(pwNew.pw, pwNew.again);
+    if (problem) { setPwNew(f => ({ ...f, msg: { ok: false, text: problem } })); return; }
+    if (pwNewSavingRef.current) return;
+    pwNewSavingRef.current = true;
+    setPwNew(f => ({ ...f, busy: true, msg: null }));
+    const { error } = await supabase.auth.updateUser({ password: pwNew.pw });
+    pwNewSavingRef.current = false;
+    if (error) {
+      const expired = error.status === 401 || error.status === 403 || /session/i.test(error.message || "");
+      setPwNew(f => ({ ...f, busy: false, msg: { ok: false, text: expired
+        ? "This reset link has expired, so the password was NOT changed. Press ← Back, then Admin → Forgot your password? for a new link."
+        : `The new password was NOT saved: ${error.message || "unknown error"}` } }));
+      addItLog("WARN","AUTH","ADMIN_PASSWORD_CHANGE_FAILED","Setting a new password from a reset link failed",
+        { status: error.status || null, code: error.code || null });
+      return;
+    }
+    setPwNew({ pw: "", again: "", busy: false, msg: null });
+    setPwRecovery(false);
+    addLog("Admin set a new account password (reset link)");
+    addItLog("WARN","AUTH","ADMIN_PASSWORD_CHANGED","Admin set a new account password from a reset link",{});
+    setView("admin-home");
+  }
+
   function startScoring(pid) {
     // Rule 87, in the handler as well as on the list (rule 18): a skipped visit has nothing to score.
     // The admin undoes the mark if the team turns up, and the project opens again. A judge who
@@ -10212,7 +10392,50 @@ export default function App() {
   if (view === "admin-login") return (
     <div className="app"><style>{CSS}</style>{backdrop}
       <div className="center"><div className="inner">
-        <button className="back" onClick={() => { setView("landing"); setAdminErr(""); setAdminPass(""); setAdminEmail(""); }}>← Back</button>
+        <button className="back" onClick={() => { setView("landing"); setAdminErr(""); setAdminPass(""); setAdminEmail("");
+          setPwRecovery(false); setPwReset(r => ({ ...r, open: false, msg: null })); }}>← Back</button>
+        {pwRecovery ? (
+          /* Opened from the reset email (2026-12-11): choose the new password first. */
+          <div className="card" data-testid="pw-new">
+            <div style={{ textAlign:"center", marginBottom:"1.25rem" }}>
+              <div style={{ fontSize:"2.5rem", marginBottom:".5rem" }}>🔑</div>
+              <h2 style={{ fontFamily:"var(--ff-d)", fontSize:"1.5rem", marginBottom:".4rem", color:"var(--navy)" }}>Choose a new password</h2>
+              <p style={{ color:"var(--dim)", fontSize:".95rem" }}>{currentSchool ? currentSchool.name : ""}</p>
+            </div>
+            {!authReady ? (
+              <p className="pw-note" style={{ textAlign:"center" }}>Checking your reset link…</p>
+            ) : !session ? (
+              <>
+                <div className="err">⚠ This reset link did not work — it may have expired or been used already.</div>
+                <button className="btn sec" style={{ marginTop:".9rem" }}
+                  onClick={() => { setPwRecovery(false); setPwReset(r => ({ ...r, open: true, msg: null })); }}>
+                  Ask for a new link
+                </button>
+              </>
+            ) : (
+              <>
+                <div style={{ marginBottom:"1rem" }}>
+                  <div className="lbl">New password</div>
+                  <input type="password" autoComplete="new-password" placeholder="At least 8 characters" value={pwNew.pw}
+                    onChange={e => setPwNew(f => ({ ...f, pw: e.target.value, msg: null }))} />
+                </div>
+                <div style={{ marginBottom:"1rem" }}>
+                  <div className="lbl">Type it again</div>
+                  <input type="password" autoComplete="new-password" placeholder="Same password" value={pwNew.again}
+                    onChange={e => setPwNew(f => ({ ...f, again: e.target.value, msg: null }))}
+                    onKeyDown={e => e.key === "Enter" && saveNewPassword()} />
+                  {pwNew.msg && <div className="err">⚠ {pwNew.msg.text}</div>}
+                </div>
+                <button className="btn" onClick={saveNewPassword} disabled={pwNew.busy}>
+                  {pwNew.busy ? "Saving…" : "Save new password →"}
+                </button>
+                <p className="pw-note" style={{ marginTop:".75rem" }}>
+                  You are signed in by the link. The password you choose here is the one you use from now on.
+                </p>
+              </>
+            )}
+          </div>
+        ) : (
         <div className="card">
           <div style={{ textAlign:"center", marginBottom:"1.5rem" }}>
             <div style={{ fontSize:"2.5rem", marginBottom:".5rem" }}>🛡️</div>
@@ -10238,7 +10461,27 @@ export default function App() {
             disabled={!!(adminLockoutUntil && Date.now() < adminLockoutUntil)}>
             Access Dashboard →
           </button>
+          <button type="button" className="pw-forgot" aria-expanded={pwReset.open}
+            onClick={() => setPwReset(r => ({ ...r, open: !r.open, email: r.email || adminEmail.trim(), msg: null }))}>
+            Forgot your password?
+          </button>
+          {pwReset.open && (
+            <div className="pw-reset" data-testid="pw-reset">
+              <div className="lbl">Email you sign in with</div>
+              <input type="email" placeholder="admin@yourschool.edu" value={pwReset.email} autoComplete="email"
+                onChange={e => setPwReset(r => ({ ...r, email: e.target.value, msg: null }))}
+                onKeyDown={e => e.key === "Enter" && sendPasswordReset()} />
+              <p className="pw-note">We email you a link. It opens this page and lets you choose a new password.</p>
+              {pwReset.msg && (pwReset.msg.ok
+                ? <div className="pw-ok" role="status">✓ {pwReset.msg.text}</div>
+                : <div className="err" role="alert">⚠ {pwReset.msg.text}</div>)}
+              <button className="btn sec" style={{ marginTop:".6rem" }} onClick={sendPasswordReset} disabled={pwReset.busy}>
+                {pwReset.busy ? "Sending…" : "Send reset link"}
+              </button>
+            </div>
+          )}
         </div>
+        )}
       </div></div>
     </div>
   );
@@ -10616,15 +10859,26 @@ export default function App() {
               <div className="card" style={{ marginBottom:".9rem" }}>
                 <div className="sec-title">🔐 Admin PIN</div>
                 <div style={{ fontSize:".84rem", color:"var(--dim)", marginBottom:".85rem", lineHeight:1.5 }}>
-                  Guards <strong>Reset All Data</strong>, the IT Logs tab and judge device transfers.
-                  Separate from your login password. Change it before every event.
+                  {pinReset
+                    ? <>Forgot the PIN? Type the <strong>password you sign in with</strong>, then a new PIN. Only someone who knows the account password can do this.</>
+                    : <>Guards <strong>Reset All Data</strong>, the IT Logs tab and judge device transfers.
+                      Separate from your login password. Change it before every event.</>}
                 </div>
                 <div className="proj-form-grid">
+                  {pinReset ? (
+                  <div>
+                    <div className="lbl">Your sign-in password</div>
+                    <input type="password" autoComplete="current-password" placeholder="Account password" value={pinPw}
+                      data-testid="pin-reset-password"
+                      onChange={e => { setPinPw(e.target.value); setPinFormMsg(null); }} />
+                  </div>
+                  ) : (
                   <div>
                     <div className="lbl">Current PIN</div>
                     <input type="password" inputMode="numeric" placeholder="••••" value={pinForm.current}
                       onChange={e => { setPinForm(f => ({...f, current:e.target.value.replace(/\D/g,"").slice(0,8)})); setPinFormMsg(null); }} />
                   </div>
+                  )}
                   <div>
                     <div className="lbl">New PIN</div>
                     <input type="password" inputMode="numeric" placeholder="4-8 digits" value={pinForm.next}
@@ -10641,11 +10895,23 @@ export default function App() {
                     {pinFormMsg.ok ? "✓ " : "⚠ "}{pinFormMsg.text}
                   </div>
                 )}
-                <div style={{ marginTop:".75rem" }}>
-                  <button className="btn sm" style={{ width:"auto" }}
-                    disabled={pinSaving || !pinForm.current || !pinForm.next || !pinForm.confirm}
-                    onClick={changeAdminPin}>
-                    {pinSaving ? "Updating…" : "Update PIN"}
+                <div style={{ marginTop:".75rem", display:"flex", flexWrap:"wrap", alignItems:"center", gap:".25rem 1rem" }}>
+                  {pinReset ? (
+                    <button className="btn sm" style={{ width:"auto" }}
+                      disabled={pinSaving || !pinPw || !pinForm.next || !pinForm.confirm}
+                      onClick={resetPinWithPassword}>
+                      {pinSaving ? "Checking…" : "Set new PIN"}
+                    </button>
+                  ) : (
+                    <button className="btn sm" style={{ width:"auto" }}
+                      disabled={pinSaving || !pinForm.current || !pinForm.next || !pinForm.confirm}
+                      onClick={changeAdminPin}>
+                      {pinSaving ? "Updating…" : "Update PIN"}
+                    </button>
+                  )}
+                  <button type="button" className="pw-forgot" style={{ margin:0 }} disabled={pinSaving}
+                    onClick={() => { setPinReset(v => !v); setPinPw(""); setPinFormMsg(null); setPinForm(f => ({ ...f, current:"" })); }}>
+                    {pinReset ? "← I remember my PIN" : "Forgot your PIN?"}
                   </button>
                 </div>
               </div>

@@ -20,6 +20,11 @@ Your fair lives at its own address: **`https://qritiko.com/s/your-school`**. Eve
 
 Five failed attempts locks login for 30 seconds. Every failure is written to the IT log.
 
+**Forgot your password?** Press it under the sign-in button, type your admin email and press **Send reset
+link**. The email (it can take a few minutes — check spam / junk) has a link that opens your school's page and
+asks for a **new password** (at least 8 characters); saving it opens the dashboard. The link works **once**. An
+expired or used link says so on the sign-in page and lets you ask for a new one.
+
 **Your Admin PIN** (separate from the password) guards the IT Logs tab, Reset All Data, and
 judge device transfers. **You choose it when you register the school** — 4 to 8 digits.
 
@@ -32,6 +37,9 @@ judge device transfers. **You choose it when you register the school** — 4 to 
   carefully afterwards: until the right PIN is entered, each further wrong try locks it again.
 - To change it: **Overview tab → Admin PIN card** → enter current PIN, new PIN, confirm.
   Change it before every event, and immediately if anyone who knew it has left.
+- **Forgot it?** Same card → **Forgot your PIN?** → type the **password you sign in with**, then the new PIN
+  twice → **Set new PIN**. Only someone who knows the account password can do this, and it is written in the
+  activity log. Five wrong passwords in a row pause the box for 30 seconds.
 
 > **Schools created before 2026-09-25** were given the default PIN `0000`, and that PIN was
 > readable by anyone on the internet until the September security fix. If your school is one
@@ -426,12 +434,12 @@ The six built-in ones match the 2026-27 participation form, but you can replace 
 
 **Setup → School year → ✏️ Change**, type the year (e.g. `2026-2027` — "SY" is added for you), **Save**.
 
-- Shown on the student registration form (heading and the success message), the admin dashboard, and the
-  **default title** of your public results ("Science Fair SY 2026-2027 — Final Results").
+- Shown on the student registration form (heading and the success message), the students' **confirmation
+  email**, the admin dashboard, and the **default title** of your public results ("Science Fair SY 2026-2027 —
+  Final Results").
 - **Leave it empty** to follow the calendar automatically: a new school year starts in **August**.
 - A results link you already created keeps the title it was made with. To change it, edit the title on the
   Share tab and generate a new link.
-- The registration **confirmation email** still says SY 2025-2026 — it will be updated separately.
 
 #### School branding — logo and fair poster
 

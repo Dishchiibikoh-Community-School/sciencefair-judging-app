@@ -194,8 +194,12 @@ export function installMock(page, store, log) {
     log.push(`${method} ${path}${url.search} ${isAdmin ? "[admin]" : "[anon]"}`);
 
     // ── Auth ──
+    // store.adminPassword = the password after a reset (2026-12-11); store.tokenCalls = every
+    // password sign-in asked for (the app's own AND "Forgot your PIN?"'s password check).
     if (path === "/auth/v1/token") {
-      if (body?.email === "admin@test.edu" && body?.password === "correct-horse") {
+      if (url.searchParams.get("grant_type") === "password") (store.tokenCalls ||= []).push(body?.email);
+      if (store.tokenStatus) return json(route, store.tokenStatus, { code: "over_request_rate_limit", msg: "Request rate limit reached" });
+      if (body?.email === "admin@test.edu" && body?.password === (store.adminPassword || "correct-horse")) {
         return json(route, 200, { access_token: ADMIN_TOKEN, token_type: "bearer", expires_in: 86400,
           expires_at: Math.floor(Date.now() / 1000) + 86400, refresh_token: "r1", user });
       }
@@ -212,8 +216,26 @@ export function installMock(page, store, log) {
       return json(route, 200, { access_token: ADMIN_TOKEN, token_type: "bearer", expires_in: 86400,
         expires_at: Math.floor(Date.now() / 1000) + 86400, refresh_token: "r2", user: nu });
     }
-    if (path === "/auth/v1/user") return isAdmin ? json(route, 200, user) : json(route, 401, { msg: "no" });
-    if (path === "/auth/v1/logout") return route.fulfill({ status: 204, headers: { "access-control-allow-origin": "*" } });
+    // "Forgot your password?" (2026-12-11): the reset email. store.recoverStatus = 429 → Supabase's
+    // email rate limit; store.recoverDelayMs holds the answer back (double-tap test).
+    if (path === "/auth/v1/recover") {
+      (store.recoverCalls ||= []).push({ email: body?.email, redirectTo: url.searchParams.get("redirect_to") });
+      if (store.recoverDelayMs) await new Promise(r => setTimeout(r, store.recoverDelayMs));
+      if (store.recoverStatus === 429) return json(route, 429, { code: "over_email_send_rate_limit", msg: "email rate limit exceeded" });
+      return json(route, 200, {});
+    }
+    if (path === "/auth/v1/user") {
+      if (!isAdmin) return json(route, 401, { msg: "no" });
+      if (method === "PUT") {   // supabase.auth.updateUser — the new password from a reset link
+        if (store.updateUserError) return json(route, 422, { code: "same_password", msg: "New password should be different from the old password." });
+        if (body?.password) { store.adminPassword = body.password; (store.passwordUpdates ||= []).push(body.password); }
+      }
+      return json(route, 200, user);
+    }
+    if (path === "/auth/v1/logout") {
+      (store.logoutCalls ||= []).push(url.search);   // "?scope=global" (Sign Out) / "?scope=local" (one session)
+      return route.fulfill({ status: 204, headers: { "access-control-allow-origin": "*" } });
+    }
 
     // ── RPC ──
     if (path.startsWith("/rest/v1/rpc/")) {
@@ -246,6 +268,13 @@ export function installMock(page, store, log) {
       }
       if (fn === "school_invite_code") return isAdmin ? json(route, 200, "ABC123") : json(route, 400, { code: "P0001", message: "Not authorised" });
       if (fn === "verify_school_pin") return json(route, 200, body.p_pin === (store.pin || "4821"));
+      if (fn === "set_school_pin") {   // admin only; the server re-hashes it (2026-09b)
+        if (!isAdmin || body.p_school_id !== SID) return json(route, 400, { code: "P0001", message: "Not authorised" });
+        if (!/^\d{4,8}$/.test(String(body.p_new_pin || ""))) return json(route, 400, { code: "P0001", message: "PIN must be 4 to 8 digits" });
+        store.pin = body.p_new_pin;
+        (store.pinSets ||= []).push(body.p_new_pin);
+        return json(route, 200, null);
+      }
       if (fn === "registration_count") return json(route, 200, store.registration_submissions.length);
       // register_judge() as a function so register_judge_secure (2026-11a, F1) can reuse it → [status, payload]
       const registerJudge = (body) => {

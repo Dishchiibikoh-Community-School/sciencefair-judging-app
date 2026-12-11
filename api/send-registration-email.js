@@ -14,6 +14,9 @@
  * The school's name and logo are looked up HERE from schoolId (public data) — never taken from
  * the request — so an email can only carry the branding that school actually set (migration
  * 2026-10l). Without a school (or if the lookup fails) the email is sent unbranded.
+ * The school year comes from the same lookup (app_settings.school_year, set in Setup → School
+ * year); without one it follows the calendar like the app does. It printed "SY 2025-2026" for
+ * every school until 2026-12-11.
  */
 const APP_ORIGIN = "https://qritiko.com";
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -24,16 +27,32 @@ const LEGACY_LOGOS = {
   },
 };
 
+// "2026-2027" for a date: a new school year starts in August. Same rule as schoolYearFor() in
+// src/ScienceFairJudging.jsx (UTC here; the app uses the device's clock — they differ for a few
+// hours on 31 July only).
+export function schoolYearFor(d) {
+  const y = d.getUTCFullYear();
+  return d.getUTCMonth() >= 7 ? `${y}-${y + 1}` : `${y - 1}-${y}`;
+}
+// The school's own setting cleaned like cleanSchoolYear() + validateSchoolYear() in the app,
+// or "" (= use the calendar) when it is empty or not a sensible school year.
+export function cleanSchoolYear(v) {
+  const t = String(v ?? "").trim().replace(/^SY\s*/i, "").replace(/\s+/g, " ");
+  if (!t || t.length > 20 || !/^[\p{L}\p{N} ./–-]+$/u.test(t) || !/\d{2}/.test(t)) return "";
+  return t;
+}
+
 // Everything placed into the HTML goes through this — form fields are typed by students.
 export function esc(v) {
   return String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
-// → { name, logoUrl } for the school, or empty strings. Never throws.
+// → { name, logoUrl, schoolYear } for the school, or empty strings ("" schoolYear = use the
+// calendar). Never throws.
 export async function loadSchoolBranding(schoolId, env = process.env) {
   const base = env.VITE_SUPABASE_URL || env.SUPABASE_URL;
   const key  = env.VITE_SUPABASE_ANON_KEY || env.SUPABASE_ANON_KEY;
-  const none = { name: "", logoUrl: "" };
+  const none = { name: "", logoUrl: "", schoolYear: "" };
   if (!base || !key || !UUID_RE.test(String(schoolId || ""))) return none;
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), 4000);
@@ -42,9 +61,10 @@ export async function loadSchoolBranding(schoolId, env = process.env) {
     return r.ok ? r.json() : [];
   };
   try {
-    const [schools, rows] = await Promise.all([
+    const [schools, rows, years] = await Promise.all([
       get(`schools?id=eq.${schoolId}&select=id,name,slug`),
       get(`school_branding?school_id=eq.${schoolId}&select=logo_path`).catch(() => []),
+      get(`app_settings?school_id=eq.${schoolId}&key=eq.school_year&select=value`).catch(() => []),
     ]);
     const school = Array.isArray(schools) ? schools[0] : null;
     if (!school || school.id !== schoolId) return none;
@@ -56,7 +76,8 @@ export async function loadSchoolBranding(schoolId, env = process.env) {
       const l = LEGACY_LOGOS[schoolId];
       if (l && l.slug === school.slug && l.path === path) logoUrl = `${APP_ORIGIN}${l.src}`;
     }
-    return { name: String(school.name || ""), logoUrl };
+    const schoolYear = cleanSchoolYear(Array.isArray(years) ? years[0]?.value : "");
+    return { name: String(school.name || ""), logoUrl, schoolYear };
   } catch {
     return none;
   } finally {
@@ -83,7 +104,8 @@ export default async function handler(req, res) {
   }
 
   const FROM = process.env.EMAIL_FROM || "onboarding@resend.dev";
-  const { name: schoolName, logoUrl } = await loadSchoolBranding(schoolId);
+  const { name: schoolName, logoUrl, schoolYear } = await loadSchoolBranding(schoolId);
+  const sy = esc(schoolYear || schoolYearFor(new Date()));
 
   const html = `<!DOCTYPE html>
 <html lang="en">
@@ -101,7 +123,7 @@ export default async function handler(req, res) {
                   style="width:64px;height:64px;object-fit:contain;background:#ffffff;border-radius:12px;padding:6px;margin-bottom:10px;">`
               : `<div style="font-size:2.5rem;margin-bottom:8px;">🔬</div>`}
             <div style="font-family:Georgia,serif;font-size:1.35rem;font-weight:700;color:#ffffff;margin-bottom:4px;">
-              Science Fair SY 2025-2026
+              Science Fair SY ${sy}
             </div>
             ${schoolName ? `<div style="font-size:.85rem;color:rgba(255,255,255,.7);">${esc(schoolName)}</div>` : ""}
           </td>
@@ -187,7 +209,7 @@ export default async function handler(req, res) {
         <tr>
           <td style="padding:24px 32px;text-align:center;border-top:1px solid #e2e8f0;margin-top:20px;">
             <div style="font-size:.82rem;color:#64748b;line-height:1.8;">
-              Thank you for participating in the Science Fair SY 2025-2026!
+              Thank you for participating in the Science Fair SY ${sy}!
               ${schoolName ? `<br><strong style="color:#1e3a5f;">${esc(schoolName)}</strong>` : ""}
             </div>
           </td>
