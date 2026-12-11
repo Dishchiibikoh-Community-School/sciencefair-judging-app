@@ -5,11 +5,13 @@
 
 **Status (2026-12-11 later, work PC):** "New-school readiness" step 1 (CLAUDE.md roadmap): **Forgot your password?**,
 **Forgot your PIN?** and the school's own school year in the students' confirmation email — app + API + tests, no SQL,
-no data (rule 90). Committed locally, NOT pushed: a push to `main` deploys to production — only with the organiser's OK.
+no data (rule 90). **Pushed to `main` 2026-12-11 with the organiser's OK (a production deploy).** Home computer:
+`git pull` before starting — nothing else to merge. Next (waiting on the organiser): the support email address,
+Supabase SMTP check, the CSV-export race fix (CLAUDE.md → Known gaps).
 
 **Status (2026-12-11, work PC):** THE FAIR RAN. The post-fair audit (read-only) and the next-year feature the organiser
 agreed — judges report a no-show, the admin confirms — are recorded in CLAUDE.md (Live status 2026-12-11; roadmap "Next
-fair"). Not built yet. Docs only, not pushed. The pre-fair push freeze is over.
+fair"). Not built yet. Docs only (pushed later the same day, with step 1). The pre-fair push freeze is over.
 
 **Status (2026-12-10, work PC):** live data verified READY for the 2026-12-11 fair after a 12-judge sign-in rehearsal
 and Reset All Data (CLAUDE.md → Live status, 2026-12-10). Docs only, NOT pushed — do not push until after the fair (a push
@@ -107,3 +109,4 @@ Do these in order. **Never `git push --force`, never `git reset --hard`, never d
 | 2026-11-30 | work PC | New staging project built (grants + migrations), seeded with `--shape=live12`; new `test12-twelve-judges.mjs` 13/13 on the real DB + burst, network, conflict, accuracy all pass → QA verdict GO. Fake fair removed (0 rows), staging setup SQL deleted, rule 88 added. Live: MS/HS item 5 wording + entry sheets 3–4 applied by SQL (Desktop files, names) |
 | 2026-12-09 | work PC | "Is this app up to date?" line on every school's landing page: /version.json (written at build, never precached) vs the build the page runs → ✓ up to date / ⚠ newer version + ⟳ Update now / could not check. No data, no SQL. New version-check.e2e (20); real service-worker update proven on two scratch builds. Help: installed app "stopped working" steps (cause not reproducible here — see CLAUDE.md Known gaps). After deploy: `curl -s https://qritiko.com/version.json` must name the new build |
 | 2026-12-04 | work PC | 📲 Install app on every school's landing page; school pages link /s/{slug}/manifest.webmanifest (vercel.json rewrite, start_url "./") so the icon opens the school; installed app at "/" → last school once per launch. New install-app.e2e (38); Edge installability verified on the built app. Rule 89. After deploy: curl the school manifest URL (rule 89a) |
+| 2026-12-11 | work PC | Post-fair audit + agreed no-show reports (docs). "New-school readiness" step 1: Forgot your password? / Forgot your PIN? / the email's school year (rule 90); account-recovery.e2e 29 (9/9 mutants), email 14, npm test 311, browser suite 828/829 (the 1 = a pre-existing export race, Known gaps); pushed to `main` (deploy) |
