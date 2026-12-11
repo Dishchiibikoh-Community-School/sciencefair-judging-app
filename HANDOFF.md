@@ -3,6 +3,14 @@
 > For Claude (or Codex) on ANY computer of this project. Read this before pulling, merging or pushing.
 > When the steps below are done, update the "Status" line and the log at the bottom, and commit it.
 
+**Status (2026-12-11, work PC):** THE FAIR RAN. The post-fair audit (read-only) and the next-year feature the organiser
+agreed — judges report a no-show, the admin confirms — are recorded in CLAUDE.md (Live status 2026-12-11; roadmap "Next
+fair"). Not built yet. Docs only, not pushed. The pre-fair push freeze is over.
+
+**Status (2026-12-10, work PC):** live data verified READY for the 2026-12-11 fair after a 12-judge sign-in rehearsal
+and Reset All Data (CLAUDE.md → Live status, 2026-12-10). Docs only, NOT pushed — do not push until after the fair (a push
+redeploys and changes the app version on every tablet).
+
 **Status (2026-12-09, work PC):** app version check on the landing page (rule 89g) — app code only, no SQL, no
 data. `git pull` before starting new work.
 

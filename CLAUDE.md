@@ -10,7 +10,8 @@
 > Single source of truth for AI-assisted development. Read it before changing anything.
 > Do not delete it. When code and this file disagree, the code wins — then fix this file.
 >
-> Last reviewed: 2026-12-09 (**"Is this app up to date?"** under the cards on every school's landing page — /version.json vs
+> Last reviewed: 2026-12-11 (**the fair ran** — post-fair audit under Live status; the next-year feature the organiser agreed,
+> **judges report a no-show and the admin confirms**, is in the roadmap and NOT built. Before that, 2026-12-09: **"Is this app up to date?"** under the cards on every school's landing page — /version.json vs
 > the build the page runs, with ⟳ Update now — rule 89g; an installed app "stopped working" on new Android tablets is recorded
 > under Known gaps, not reproduced. Before that, 2026-12-04: **📲 Install app** top right of every school's landing page, and school pages link their OWN manifest so the home-screen icon opens that school, not the platform homepage — rule 89, Change History. Before that, 2026-11-22: **no-show projects** — an admin mark that skips the visits nobody made, never a score — rule 87; the live data synced to the organiser's entry sheet (4) and the NEW 12-judge / 16-round schedule imported and verified — see Live status. Before that, 2026-11-19: **Booth code cards** on the Projects tab: one printable card per project, printed from the live list, with a record of what was printed so a changed project is flagged for a reprint — see Change History. Before that, 2026-11-16: **winners per department OR per category, chosen on the Awards tab**; per category has no Best in Category and ranks restart per category — rule 86; stress-tested with 15 judges. Before that, **audit finding F04 fixed**: a judge may no longer validate while their device still holds unsent scores — validating used to strand that score permanently; see Change History and rule 85. The rest of that external audit is deliberately NOT actioned before the fair — see Known gaps. Before that, 2026-11-13: pre-event STRESS TEST against a separate staging project — 10 scenarios, 3,706 writes, 0 errors, verdict GO; see Change History, `tests/stress/REPORT.md` and `tests/stress/SESSION-LOG.md`. No app code changed. Before that, 2026-11-06: judging-schedule template + booth template; the head's FINAL schedule imported on live and verified for all 15 judges — see Change History; 2026-11-05: illustrated guides: the judge's "❓ How to judge" screen, the admin Help tab's step-by-step + judge guide + searchable Q&A, screenshots by `npm run help:shots`, help text corrected against the code — rule 84; before that 2026-11-04: pre-event audit fixes F1–F17, deployed `a88bb98` with migrations 2026-11a/11b run on live — every fix, test and revert hash in [FIXES_2026-11.md](FIXES_2026-11.md); migrations 2026-11a/11b; earlier: 2026-10-21 Phase 3: award groups + the Awards tab; the PreK & SPED form — ribbons, shared places; minimum to place back to 0; Phase 2: the judging schedule — rounds, times, booths, printouts; Phase 1: the 2026-27 forms, drafts, safety concerns; plan to the 2026-12-11 fair — see Live status and Change History).
 
@@ -2405,6 +2406,39 @@ anon key cannot do it (it answers `200` with 0 rows — rule 54).
 `scored`, 4 × 1–5 = 20, ids/order/maxima identical to the preset, so ribbons + shared places apply); minimum to
 place = **0**; `judge_max` = 15. No judges, no scores yet.
 
+**2026-12-11 — THE FAIR RAN. Post-fair audit, read-only (anonymous reads), same day:** build `506bb0e` (nothing deployed on
+the day). 12 judges signed in 8:58–9:05 Arizona time (UTC−7); judging started about **1 hour late** (R1 planned 8:30, scored
+~9:35–9:40); last score 12:27; judging locked; the admin approved at 13:21 and results were finalized. **148 of 179 visits
+scored**, 0 data errors (no missing or off-step criteria, no duplicates, no score off the judge's schedule, no offline bursts),
+0 safety concerns, no medal ties. PreK, K-5, SPED 100 %; 6-8 87/93; **9-12 32/57**.
+- **7 projects nobody scored — 9-12 teams that did not come** (052 054 055 056 057 058 060; six of them scheduled only in
+  R11–R16, which really ran ~10:30–11:25). **Never marked no-show: no admin screen showed which teams were missing** (the
+  organiser: "hard to check which one"). Medals were NOT affected (an unscored project cannot place), but no judge reached
+  100 %, so **no judge validated** (only the admin), and the Awards tab held those groups as "not scored yet" — **0 awards
+  confirmed there**; Finalize published the computed places. Three 9-12 categories had no 3rd place. → The fix agreed for
+  next time is in the roadmap: **"Next fair — judges report a no-show, the admin confirms"**.
+- 10 visits skipped on projects other judges did score (Judge 6 ×4, 7 ×3, 4 ×2, 11 ×1): **G68-ERT-015 took 6-8 Engineering
+  silver on ONE score** (83 vs 82.0 / 81.3 with three each); four more 9-12 medals on 2 of 3.
+- Judge strictness spread ≈ 22 points / 100 (each judge's score minus the other judges' average on the same projects: Judges
+  12 and 11 about +9 to +12, Judges 7, 3 and 8 about −7 to −10); three places decided by under 1 point. Not addressed in the
+  app — a calibration exercise at the briefing was suggested.
+- Judges 2, 9, 10, 12 often went out of round order; Judge 12 finished at 12:27, an hour after the others. 8 of 24 K-5 scores
+  have no Strength / Next step. 0 of 63 projects had a booth number.
+- **Not checked** (admin-only): IT log, activity log, score backups. **The fair's data is still on live — download the
+  Results / Judge Scores / Awards / Projects CSVs before any Reset All Data** (no database backup exists).
+
+**2026-12-10 — READY FOR THE FAIR (2026-12-11), verified on live with anonymous reads after a sign-in rehearsal + Reset:**
+all 12 judges signed in on real tablets (16:16–16:25 UTC); every judge's list matched the schedule in round order (15 visits,
+Judge12 14) and their departments matched the grid. Each tablet then signed out and the admin pressed Reset All Data. After:
+0 judges / scores / validations / deliberation notes / final decisions / share links; locked, deliberation_open,
+results_finalized all false; no transfer allowances, no no-shows; min_place_pct 0; judge_max 12. Kept: 63 projects (PreK 2 ·
+K-5 8 · 6-8 31 · 9-12 19 · SPED 3; none locked, none without department / grade / valid category, no duplicate numbers),
+179 visits (judges 1–12, 16 rounds 8:30–11:00, every project scheduled, 3 visits per K-5/6-8/9-12 project, 1 per PreK/SPED),
+roster 1–12, forms PreK+SPED = PreK & SPED Recognition, K-5 = Elementary, 6-8 + 9-12 = Middle & High. Awards: 6-8 and 9-12
+per category, PreK / K-5 / SPED per department. **0 of 63 projects have a booth number.** Live build `506bb0e`. The new
+Android tablet whose installed icon "stopped working" was used through Chrome (Known gaps). Nothing pushed after `506bb0e`
+on purpose: a push the day before the fair would change the app version on every tablet.
+
 **2026-11-22 — NEW schedule and the final project sheet, both verified on live (anonymous reads):** the organiser's
 workbook (12 judges, 16 rounds 8:30–10:52, breaks 9:02 / 9:39 / 10:16, score hand-in 10:52–11:00, 179 visits) imported by the
 admin from an import copy (SD- → SPED-, G912-PMA-051 → G912-ERT-051, hand-in column renamed — Desktop, no names): 179/179
@@ -2412,7 +2446,7 @@ visits = the file, judge grid 1–12, Maximum judges 12; all 12 tablets checked 
 63 projects with a guarded SQL script (Desktop, names — never the repo): only #052 (new title, Physics, Math & Astronomy →
 code **G912-PMA-052**) and #053 (full title) changed publicly; teachers and students set to the sheet; #063 then fixed by a
 second script (one student's name had been split on a double space). ⚠️ Names/teachers not yet re-checked from the admin's
-Projects CSV. ⚠️ The admin's own test left **Judge 1 + 3 scores on live** — Remove / Reset before the fair.
+Projects CSV. (The admin's test judge + 3 scores were cleared by Reset — see 2026-12-10 above.)
 
 **Final judging schedule — imported and verified 2026-11-06** (SUPERSEDED 2026-11-22 by the 12-judge schedule above) (see Change History): the head's version with K-5 in
 Rounds 3–5; 0 of 179 slots differ from her file; all 15 judges' tablets checked on a copy of the live data.
@@ -2507,6 +2541,32 @@ than quality does. Balance on **projects per judge, not headcount** (6-8 has a t
 projects), and guarantee coverage — pure random can leave a department with zero judges, which is
 discovered on event day. Keep manual number entry for device-transfer recovery.
 
+### Next fair — judges report a no-show, the admin confirms (agreed 2026-12-11, NOT built yet)
+
+**Asked by the organiser after the 2026-12-11 fair:** "put a No show option on the judges tab, then the admin can confirm" —
+read as the JUDGE'S screen (the judge reports, the admin confirms). At the fair 7 teams did not come and none was marked (Live
+status, 2026-12-11): the judge at the empty booth is the only person who knows, and no admin screen showed it. The no-show
+mark itself already exists (rule 87, admin-only); this puts the judge's report in front of it.
+
+Sketch — settle the details when building:
+- **Judge tablet:** a **🚫 Team not here** option on each visit (the list and the NEXT card — never the scoring screen) → the
+  visit reads "Reported — waiting for the organiser" and the judge moves on. If the team turns up, the judge can still score
+  it; a score always wins over a report.
+- **Admin:** reports shown where the admin looks during judging (Alerts board + the project's row, a count in the nav), e.g.
+  "#058 reported by Judge 3 (R8) and Judge 9 (R9)" → **Confirm no-show** (= the existing `setProjectNoShow(pid, true)`, so
+  rule 87 does the rest: the visit is skipped, the judge can reach 100 % and validate, the group is no longer "not scored
+  yet") or **Dismiss**. A report on its own never marks anything.
+- **Storage:** judges cannot write `app_settings` (admin-only), so the report needs a migration — e.g. a `no_show_reports`
+  table written only through a SECURITY DEFINER RPC with the same checks as `submit_score()` (judge secret, project on that
+  judge's list, refused after Finalize); never an open INSERT policy (rules 46, 80). It must survive weak Wi-Fi like a score
+  does (queued, or a loud failure — never a silent loss).
+- Suggested: until the admin confirms, the reported visit still counts as work left, and the judge's screen says why.
+- As always: IT log `NO_SHOW_REPORTED` / `NO_SHOW_CONFIRMED` / `NO_SHOW_DISMISSED` (ids only, rule 69); help, both guides and
+  their screenshots in the same commit (rules 56, 84); browser tests incl. mutation tests; `npm test` for the SQL.
+
+Also offered on 2026-12-11 and **not chosen**: an automatic "skipped visits" list, a warning for projects with only one score,
+a judge-strictness view. Do not build them unless asked.
+
 ### Separate track — database redundancy (agreed 2026-10-06, after the fair work)
 
 **There is currently no way to restore this database.** Supabase's free tier has no point-in-time
@@ -2553,6 +2613,8 @@ text — keep rule 56.
 
 ### Known gaps (not yet fixed)
 
+- **No-shows are hard to spot during judging** (2026-12-11 fair: 7 teams absent, none marked — see Live status). Planned fix:
+  roadmap → "Next fair — judges report a no-show, the admin confirms".
 - **"The installed app stopped working" on NEW Android tablets (reported 2026-12-09, NOT reproduced).** The organiser installed
   from Chrome on new tablets; the icon would not open and the tablet said it "stopped working". An old tablet's icon from last
   year works and updated itself. Checked 2026-12-09, all fine: the live manifest at `/` and `/s/{slug}/` (valid JSON,
